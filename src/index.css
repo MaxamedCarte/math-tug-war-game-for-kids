@@ -1,0 +1,101 @@
+@import 'tailwindcss';
+
+/* Landscape phones and other very short screens get a compact game layout. */
+@custom-variant short (@media (max-height: 500px));
+
+@theme {
+  --font-display: 'Fredoka Variable', 'Fredoka', ui-rounded, 'Arial Rounded MT Bold', system-ui, sans-serif;
+  --color-ink: #2b2d42;
+  --color-ink-soft: #5c5f7a;
+  --color-sky: #7fd3ff;
+  --color-sky-light: #d4f3ff;
+  --color-grass: #7ed957;
+  --color-grass-dark: #4fae36;
+  --color-sun: #ffd23f;
+  --color-sun-dark: #e8a800;
+  --color-p1: #ff8a3d;
+  --color-p1-dark: #d9621a;
+  --color-p1-light: #ffe2cc;
+  --color-p2: #3da5ff;
+  --color-p2-dark: #1c78d4;
+  --color-p2-light: #d3eaff;
+  --color-berry: #ff4d6d;
+  --color-berry-dark: #d32a4b;
+  --color-grape: #8b5cf6;
+  --color-grape-dark: #6633d9;
+  --color-mint: #34c77b;
+  --color-mint-dark: #1f9a59;
+  --color-rope: #c98a4b;
+  --color-rope-dark: #8f5a28;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-display);
+  color: var(--color-ink);
+  background: linear-gradient(180deg, #7fd3ff 0%, #bdeaff 55%, #d4f3ff 100%);
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+:focus-visible {
+  outline: 4px solid #2b2d42;
+  outline-offset: 3px;
+  border-radius: 14px;
+}
+
+/* Chunky "pressable" 3D button used across the game. */
+.btn-3d {
+  border-bottom-width: 6px;
+  transition:
+    transform 80ms ease,
+    border-bottom-width 80ms ease,
+    filter 120ms ease;
+}
+.btn-3d:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+.btn-3d:active:not(:disabled) {
+  transform: translateY(4px);
+  border-bottom-width: 2px;
+}
+.btn-3d:disabled {
+  cursor: not-allowed;
+  filter: grayscale(0.5) opacity(0.6);
+}
+
+.text-outline {
+  paint-order: stroke fill;
+  -webkit-text-stroke: 6px var(--color-ink);
+}
+
+.rope-texture {
+  background: repeating-linear-gradient(
+    -55deg,
+    var(--color-rope) 0 10px,
+    var(--color-rope-dark) 10px 14px
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

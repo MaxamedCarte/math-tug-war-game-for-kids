@@ -120,7 +120,7 @@ export function PlayerPanel(props: Props) {
             <Key key={`${round}-${i}`} cls={`${theme.key} !text-[clamp(14px,2.4vh,22px)] px-2 leading-tight`} disabled={!active} onClick={() => props.onChoice?.(i + 1)} label={`Choice ${i + 1}: ${c}`}>
               <span className="flex items-center justify-center gap-2">
                 <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-ink/10 text-xs">{i + 1}</span>
-                <span dir="auto" className="min-w-0 break-words">{c}</span>
+                <span dir="auto" className={`min-w-0 break-words ${c.length <= 2 ? 'text-[clamp(26px,5vh,44px)]' : ''}`}>{c}</span>
               </span>
             </Key>
           ))

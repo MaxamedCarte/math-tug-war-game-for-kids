@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { CHARACTER_IDS, CHARACTERS, Character } from '../components/Character';
 import { Button, Card, Modal } from '../components/ui';
 import type { Settings } from '../engine/storage';
-import type { Difficulty, Mode, OpChoice, Subject } from '../engine/types';
+import type { Difficulty, LangFocus, Mode, OpChoice, Subject } from '../engine/types';
 import { DIFFICULTY_LABEL, subjectOf } from '../engine/types';
 
 interface Props {
@@ -29,6 +29,12 @@ const SUBJECTS: { id: Subject; icon: string; label: string; sub: string; cls: st
   { id: 'english', icon: '📚', label: 'English', sub: 'Words & spelling', cls: 'bg-p1 border-p1-dark text-white' },
   { id: 'somali', icon: '🇸🇴', label: 'Somali', sub: 'Af-Soomaali', cls: 'bg-p2 border-p2-dark text-white' },
   { id: 'arabic', icon: '🌙', label: 'Arabic', sub: 'العربية', cls: 'bg-mint border-mint-dark text-white' },
+];
+
+const FOCUS: { id: LangFocus; icon: string; label: string; sub: string }[] = [
+  { id: 'letters', icon: '🔤', label: 'ABC', sub: 'Alphabet' },
+  { id: 'words', icon: '💬', label: 'Words', sub: 'Vocabulary' },
+  { id: 'both', icon: '🎲', label: 'Both', sub: 'Mix it up' },
 ];
 
 const DIFFS: { id: Difficulty; stars: number; example: Record<OpChoice, string> }[] = [
@@ -146,6 +152,32 @@ export function HomeScreen({ settings, onChange, onPlay, onOpenSettings, onOpenP
               })}
             </div>
           </div>
+          )}
+          {subject !== 'math' && (
+            <div>
+              <h2 className="mb-2 text-lg font-bold">What to learn?</h2>
+              <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="What to learn">
+                {FOCUS.map((f) => {
+                  const on = settings.langFocus === f.id;
+                  return (
+                    <button
+                      key={f.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={on}
+                      onClick={() => set({ langFocus: f.id })}
+                      className={`btn-3d flex flex-col items-center rounded-2xl border-2 py-2 ${
+                        on ? 'border-grape-dark bg-grape text-white ring-4 ring-ink ring-offset-2' : 'border-[#c9d3e6] bg-white'
+                      }`}
+                    >
+                      <span className="text-[clamp(22px,4vw,30px)] leading-none">{f.icon}</span>
+                      <span className="text-base font-bold sm:text-lg">{f.label}</span>
+                      <span className="text-[11px] font-semibold opacity-80 sm:text-xs">{f.sub}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           )}
           <div>
             <h2 className="mb-2 text-xl font-bold">2. How tricky?</h2>

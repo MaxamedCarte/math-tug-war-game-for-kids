@@ -5,6 +5,8 @@ export type Language = 'english' | 'somali' | 'arabic';
 export type Topic = Operation | Language;
 export type OpChoice = Operation | 'mixed' | Language;
 export type Subject = 'math' | Language;
+/** For language subjects: learn the alphabet, words, or a mix of both. */
+export type LangFocus = 'both' | 'words' | 'letters';
 export type Difficulty = 'beginner' | 'intermediate' | 'advanced';
 export type Mode = 'pvp' | 'practice' | 'challenge' | 'mixed';
 
@@ -70,6 +72,8 @@ export interface GameConfig {
   mode: Mode;
   operation: OpChoice;
   difficulty: Difficulty;
+  /** Language subjects only: alphabet, words or both. */
+  focus?: LangFocus;
   /** Rope steps needed to win (from the centre to one side). */
   winSteps: number;
   /** Per-round time limit in seconds; null = no limit. */

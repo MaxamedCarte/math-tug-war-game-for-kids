@@ -1,5 +1,5 @@
 import { emptyByOp, newProfile, type Profile } from './rewards';
-import type { CharacterId, Difficulty, OpChoice } from './types';
+import type { CharacterId, Difficulty, LangFocus, OpChoice } from './types';
 
 export interface Settings {
   sound: boolean;
@@ -12,6 +12,7 @@ export interface Settings {
   practiceLength: number;
   operation: OpChoice;
   difficulty: Difficulty;
+  langFocus: LangFocus;
   players: { name: string; character: CharacterId }[];
 }
 
@@ -26,6 +27,7 @@ export const DEFAULT_SETTINGS: Settings = {
   practiceLength: 10,
   operation: 'add',
   difficulty: 'beginner',
+  langFocus: 'both',
   players: [
     { name: 'Player 1', character: 'zuzu' },
     { name: 'Player 2', character: 'bloop' },

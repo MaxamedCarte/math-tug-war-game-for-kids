@@ -349,6 +349,53 @@ describe('language subjects', () => {
     }
   });
 
+  it.each(LANGUAGES)('%s alphabet questions are valid at every level', (lang) => {
+    const rng = seeded(21);
+    for (const d of DIFFS) {
+      for (let i = 0; i < 400; i++) {
+        const q = generateQuestion(lang, d, rng, [], 'letters');
+        expect(q.key).toContain('-abc-');
+        expect(q.choices).toHaveLength(4);
+        expect(new Set(q.choices).size).toBe(4);
+        expect(q.answer).toBeGreaterThanOrEqual(1);
+        expect(q.answer).toBeLessThanOrEqual(4);
+      }
+    }
+  });
+
+  it('alphabet answers are right', () => {
+    const rng = seeded(4);
+    const { SOMALI_ABC, ARABIC_LETTERS } = LANGUAGE_BANKS;
+    for (let i = 0; i < 300; i++) {
+      const q = generateQuestion('somali', 'intermediate', rng, [], 'letters');
+      const right = q.choices![q.answer - 1];
+      const after = q.text.match(/after (\S+)\?/);
+      if (after) expect(SOMALI_ABC.indexOf(right)).toBe(SOMALI_ABC.indexOf(after[1]) + 1);
+      const first = q.text.match(/“(.+)” \(/);
+      if (first) expect(first[1].toUpperCase().startsWith(right)).toBe(true);
+    }
+    for (let i = 0; i < 300; i++) {
+      const q = generateQuestion('english', 'advanced', rng, [], 'letters');
+      if (q.text.includes('ABC order')) expect(q.choices![q.answer - 1]).toBe([...q.choices!].sort()[0]);
+    }
+    for (let i = 0; i < 300; i++) {
+      const q = generateQuestion('arabic', 'beginner', rng, [], 'letters');
+      const shown = q.text.match(/this\?\s+(\S)$/);
+      if (shown) expect(ARABIC_LETTERS.find((l) => l[0] === shown[1])![1]).toBe(q.choices![q.answer - 1]);
+    }
+    // KH / SH / DH count as one Somali letter
+    expect(SOMALI_ABC).toContain('SH');
+    expect(SOMALI_ABC).toHaveLength(26);
+    expect(ARABIC_LETTERS).toHaveLength(28);
+  });
+
+  it('words-only focus never asks alphabet questions', () => {
+    const rng = seeded(9);
+    for (const lang of LANGUAGES) {
+      for (let i = 0; i < 200; i++) expect(generateQuestion(lang, 'beginner', rng, [], 'words').key).not.toContain('-abc-');
+    }
+  });
+
   it('every English item has four different options', () => {
     for (const items of Object.values(LANGUAGE_BANKS.ENGLISH)) {
       for (const [, ...opts] of items) expect(new Set(opts.slice(0, 4)).size).toBe(4);

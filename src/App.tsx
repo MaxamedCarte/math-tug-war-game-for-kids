@@ -34,6 +34,7 @@ function buildConfig(mode: Mode, s: Settings, practicePlayer = 0): GameConfig {
     mode,
     operation: mode === 'mixed' ? 'mixed' : s.operation,
     difficulty: s.difficulty,
+    focus: s.langFocus,
     winSteps: s.winSteps,
     roundSeconds: mode === 'challenge' ? (s.roundTimer ?? 15) : s.roundTimer,
     matchSeconds: mode === 'challenge' ? s.challengeSeconds : null,

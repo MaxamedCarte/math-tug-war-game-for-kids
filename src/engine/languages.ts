@@ -1,4 +1,4 @@
-import type { Difficulty, Language, Question } from './types';
+import type { Difficulty, LangFocus, Language, Question } from './types';
 
 type Rng = () => number;
 
@@ -325,27 +325,72 @@ const ARABIC: Category[] = [
   },
 ];
 
-/** Arabic letters with their names, for beginner "which letter is this?" questions. */
+/** The full Arabic alphabet in order, with each letter's name. */
 const ARABIC_LETTERS: [letter: string, name: string][] = [
   ['ا', 'alif'],
   ['ب', 'bāʾ'],
   ['ت', 'tāʾ'],
   ['ث', 'thāʾ'],
   ['ج', 'jīm'],
+  ['ح', 'ḥāʾ'],
   ['خ', 'khāʾ'],
   ['د', 'dāl'],
+  ['ذ', 'dhāl'],
   ['ر', 'rāʾ'],
   ['ز', 'zāy'],
   ['س', 'sīn'],
   ['ش', 'shīn'],
+  ['ص', 'ṣād'],
+  ['ض', 'ḍād'],
+  ['ط', 'ṭāʾ'],
+  ['ظ', 'ẓāʾ'],
+  ['ع', 'ʿayn'],
+  ['غ', 'ghayn'],
   ['ف', 'fāʾ'],
   ['ق', 'qāf'],
   ['ك', 'kāf'],
   ['ل', 'lām'],
   ['م', 'mīm'],
   ['ن', 'nūn'],
+  ['ه', 'hāʾ'],
   ['و', 'wāw'],
   ['ي', 'yāʾ'],
+];
+
+/** The Somali alphabet in its traditional order: 21 consonants, then 5 vowels. */
+const SOMALI_ABC = ['B', 'T', 'J', 'X', 'KH', 'D', 'R', 'S', 'SH', 'DH', 'C', 'G', 'F', 'Q', 'K', 'L', 'M', 'N', 'W', 'H', 'Y', 'A', 'E', 'I', 'O', 'U'];
+const SOMALI_VOWELS = ['A', 'E', 'I', 'O', 'U'];
+
+const ENGLISH_ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+
+/** One picture word for every English letter. */
+const ENGLISH_ABC_WORDS: [word: string, emoji: string][] = [
+  ['apple', '🍎'],
+  ['ball', '⚽'],
+  ['cat', '🐈'],
+  ['dog', '🐕'],
+  ['egg', '🥚'],
+  ['fish', '🐟'],
+  ['goat', '🐐'],
+  ['hat', '🎩'],
+  ['ice cream', '🍦'],
+  ['juice', '🧃'],
+  ['kite', '🪁'],
+  ['lion', '🦁'],
+  ['moon', '🌙'],
+  ['nest', '🪺'],
+  ['orange', '🍊'],
+  ['pig', '🐷'],
+  ['queen', '👸'],
+  ['rabbit', '🐰'],
+  ['sun', '☀️'],
+  ['tree', '🌳'],
+  ['umbrella', '☂️'],
+  ['van', '🚐'],
+  ['watch', '⌚'],
+  ['x-ray', '🩻'],
+  ['yo-yo', '🪀'],
+  ['zebra', '🦓'],
 ];
 
 // ---------------------------------------------------------------------------
@@ -479,16 +524,6 @@ function vocabQuestion(lang: 'somali' | 'arabic', difficulty: Difficulty, rng: R
   const own = bank.filter((c) => c.level === difficulty);
   const all = bank.filter((c) => LEVEL_ORDER.indexOf(c.level) <= lvl);
 
-  // Arabic beginners also learn letter names.
-  if (lang === 'arabic' && difficulty === 'beginner' && rng() < 0.3) {
-    const entry = pick(rng, ARABIC_LETTERS);
-    const [letter, name] = entry;
-    const wrong = others(rng, ARABIC_LETTERS, entry, 3).map((l) => l[1]);
-    return choiceQuestion(rng, 'arabic', `ar-letter-${letter}`, `Which letter is this?   ${letter}`, name, wrong, [
-      `${letter} is called “${name}”.`,
-      'Arabic is read from right to left ⬅️.',
-    ]);
-  }
 
   const cat = rng() < 0.65 || all.length === own.length ? pick(rng, own) : pick(rng, all);
   const word = pick(rng, cat.words);
@@ -531,9 +566,207 @@ function englishQuestion(difficulty: Difficulty, rng: Rng): Question {
   return choiceQuestion(rng, 'english', `en-${difficulty}-${i}`, q, right, [w1, w2, w3], [why, `The answer is “${right}”.`]);
 }
 
-export function languageQuestion(lang: Language, difficulty: Difficulty, rng: Rng): Question {
+// ---------------------------------------------------------------------------
+// Alphabet questions
+// ---------------------------------------------------------------------------
+
+type AbcKind = 'after' | 'before' | 'gap';
+
+/** "Which letter comes after/before X?" or "Fill the gap: A, B, _, D". */
+function orderQuestion(
+  rng: Rng,
+  lang: Language,
+  abc: readonly string[],
+  kind: AbcKind,
+  label: (l: string) => string,
+  alphabetName: string,
+): Question {
+  let i: number;
+  let text: string;
+  let answer: string;
+  if (kind === 'gap') {
+    i = 1 + Math.floor(rng() * (abc.length - 3)); // gap has a letter before and two after
+    answer = abc[i];
+    text = `Fill the gap: ${label(abc[i - 1])},  ?,  ${label(abc[i + 1])},  ${label(abc[i + 2])}`;
+  } else if (kind === 'after') {
+    i = Math.floor(rng() * (abc.length - 1));
+    answer = abc[i + 1];
+    text = `Which letter comes after ${label(abc[i])}?`;
+  } else {
+    i = 1 + Math.floor(rng() * (abc.length - 1));
+    answer = abc[i - 1];
+    text = `Which letter comes before ${label(abc[i])}?`;
+  }
+  const shown = kind === 'after' ? abc[i] : kind === 'before' ? abc[i] : '';
+  const wrong = others(
+    rng,
+    abc.filter((l) => l !== shown),
+    answer,
+    3,
+  );
+  const at = abc.indexOf(answer);
+  const around = abc.slice(Math.max(0, at - 2), at + 3).map(label).join(', ');
+  return choiceQuestion(rng, lang, `${lang}-abc-${kind}-${answer}`, text, label(answer), wrong.map(label), [
+    `In the ${alphabetName}: … ${around} …`,
+    `So the answer is ${label(answer)}.`,
+  ]);
+}
+
+/** First letter of a Somali word, treating KH, SH and DH as single letters. */
+function somaliFirstLetter(word: string): string {
+  const w = word.toUpperCase();
+  const two = w.slice(0, 2);
+  return ['KH', 'SH', 'DH'].includes(two) ? two : w[0];
+}
+
+/** First letter of an Arabic word; alif with hamza counts as alif. */
+function arabicFirstLetter(word: string): string {
+  const c = word[0];
+  return 'أإآ'.includes(c) ? 'ا' : c;
+}
+
+const arabicName = (letter: string) => ARABIC_LETTERS.find((l) => l[0] === letter)?.[1] ?? '';
+const arabicLabel = (letter: string) => `${letter} · ${arabicName(letter)}`;
+const ARABIC_ABC = ARABIC_LETTERS.map((l) => l[0]);
+
+function wordsUpTo(bank: Category[], difficulty: Difficulty): Word[] {
+  const lvl = LEVEL_ORDER.indexOf(difficulty);
+  return bank.filter((c) => LEVEL_ORDER.indexOf(c.level) <= lvl).flatMap((c) => c.words);
+}
+
+function englishAbc(difficulty: Difficulty, rng: Rng): Question {
+  const r = rng();
+  if (difficulty === 'beginner') {
+    if (r < 0.55) {
+      const [word, emoji] = pick(rng, ENGLISH_ABC_WORDS);
+      const letter = word[0].toUpperCase();
+      return choiceQuestion(
+        rng,
+        'english',
+        `english-abc-first-${word}`,
+        `${emoji} What letter does “${word}” start with?`,
+        letter,
+        others(rng, ENGLISH_ABC, letter, 3),
+        [`${emoji} ${word} starts with ${letter}: ${letter.toLowerCase()}-${letter.toLowerCase()}-${word}!`],
+      );
+    }
+    return orderQuestion(rng, 'english', ENGLISH_ABC, 'after', (l) => l, 'ABC');
+  }
+  if (difficulty === 'intermediate') {
+    if (r < 0.3) {
+      // Match a capital letter to its small letter.
+      const big = pick(rng, ENGLISH_ABC);
+      const small = big.toLowerCase();
+      return choiceQuestion(
+        rng,
+        'english',
+        `english-abc-case-${big}`,
+        `Which is the small letter for ${big}?`,
+        small,
+        others(rng, ENGLISH_ABC, big, 3).map((l) => l.toLowerCase()),
+        [`Capital ${big} and small ${small} are the same letter.`],
+      );
+    }
+    return orderQuestion(rng, 'english', ENGLISH_ABC, r < 0.65 ? 'before' : 'gap', (l) => l, 'ABC');
+  }
+  if (r < 0.5) {
+    // ABC order: which word comes first? Words start with different letters.
+    const words = shuffle(rng, ENGLISH_ABC_WORDS).slice(0, 4).map((w) => w[0]);
+    const first = [...words].sort()[0];
+    return choiceQuestion(
+      rng,
+      'english',
+      `english-abc-sort-${words.join('-')}`,
+      'Which word comes first in ABC order?',
+      first,
+      words.filter((w) => w !== first),
+      [`Look at the first letters: ${words.map((w) => w[0].toUpperCase()).join(', ')}.`, `${first[0].toUpperCase()} comes first in the ABC, so “${first}” wins.`],
+    );
+  }
+  return orderQuestion(rng, 'english', ENGLISH_ABC, r < 0.75 ? 'before' : 'gap', (l) => l, 'ABC');
+}
+
+function somaliAbc(difficulty: Difficulty, rng: Rng): Question {
+  const r = rng();
+  const SO = 'Somali alphabet';
+  const firstLetter = () => {
+    const word = pick(rng, wordsUpTo(SOMALI, difficulty));
+    const letter = somaliFirstLetter(word[1]);
+    return choiceQuestion(
+      rng,
+      'somali',
+      `somali-abc-first-${word[1]}`,
+      `${word[2]} What letter does “${word[1]}” (${word[0]}) start with?`,
+      letter,
+      others(rng, SOMALI_ABC, letter, 3),
+      [
+        `${word[1]} starts with ${letter}.`,
+        ...(letter.length === 2 ? [`${letter} is two letters written together, but in Somali it counts as one letter.`] : []),
+      ],
+    );
+  };
+  if (difficulty === 'beginner') {
+    if (r < 0.6) return firstLetter();
+    // Vowels
+    const vowel = pick(rng, SOMALI_VOWELS);
+    const consonants = SOMALI_ABC.filter((l) => !SOMALI_VOWELS.includes(l));
+    return choiceQuestion(rng, 'somali', `somali-abc-vowel-${vowel}`, 'Which one is a vowel in Somali?', vowel, others(rng, consonants, '', 3), [
+      'The Somali vowels are A, E, I, O and U.',
+      'Long vowels are written twice, like aa in “libaax”.',
+    ]);
+  }
+  if (difficulty === 'intermediate') {
+    if (r < 0.4) return firstLetter();
+    return orderQuestion(rng, 'somali', SOMALI_ABC, r < 0.7 ? 'after' : 'before', (l) => l, SO);
+  }
+  if (r < 0.25) return firstLetter();
+  return orderQuestion(rng, 'somali', SOMALI_ABC, r < 0.5 ? 'before' : 'gap', (l) => l, SO);
+}
+
+function arabicAbc(difficulty: Difficulty, rng: Rng): Question {
+  const r = rng();
+  const AR = 'Arabic alphabet';
+  const firstLetter = () => {
+    const word = pick(rng, wordsUpTo(ARABIC, difficulty));
+    const letter = arabicFirstLetter(word[1]);
+    return choiceQuestion(
+      rng,
+      'arabic',
+      `arabic-abc-first-${word[1]}`,
+      `${word[2]} Which letter does ${show(word)} (${word[0]}) start with?`,
+      arabicLabel(letter),
+      others(rng, ARABIC_ABC, letter, 3).map(arabicLabel),
+      [`${word[1]} starts with ${arabicLabel(letter)}.`, 'Remember: Arabic is read from right to left ⬅️.'],
+    );
+  };
+  if (difficulty === 'beginner') {
+    const entry = pick(rng, ARABIC_LETTERS);
+    const [letter, name] = entry;
+    const steps = [`${letter} is called “${name}”.`, 'Arabic is read from right to left ⬅️.'];
+    if (r < 0.5) {
+      return choiceQuestion(rng, 'arabic', `arabic-abc-name-${letter}`, `Which letter is this?   ${letter}`, name, others(rng, ARABIC_LETTERS, entry, 3).map((l) => l[1]), steps);
+    }
+    return choiceQuestion(rng, 'arabic', `arabic-abc-find-${letter}`, `Which one is the letter “${name}”?`, letter, others(rng, ARABIC_LETTERS, entry, 3).map((l) => l[0]), steps);
+  }
+  if (difficulty === 'intermediate') {
+    if (r < 0.35) return firstLetter();
+    return orderQuestion(rng, 'arabic', ARABIC_ABC, r < 0.7 ? 'after' : 'before', arabicLabel, AR);
+  }
+  if (r < 0.4) return firstLetter();
+  return orderQuestion(rng, 'arabic', ARABIC_ABC, r < 0.65 ? 'before' : 'gap', arabicLabel, AR);
+}
+
+export function alphabetQuestion(lang: Language, difficulty: Difficulty, rng: Rng): Question {
+  if (lang === 'english') return englishAbc(difficulty, rng);
+  if (lang === 'somali') return somaliAbc(difficulty, rng);
+  return arabicAbc(difficulty, rng);
+}
+
+export function languageQuestion(lang: Language, difficulty: Difficulty, rng: Rng, focus: LangFocus = 'both'): Question {
+  const letters = focus === 'letters' || (focus === 'both' && rng() < 0.35);
+  if (letters) return alphabetQuestion(lang, difficulty, rng);
   return lang === 'english' ? englishQuestion(difficulty, rng) : vocabQuestion(lang, difficulty, rng);
 }
 
 /** Exposed for tests. */
-export const LANGUAGE_BANKS = { SOMALI, ARABIC, ARABIC_LETTERS, ENGLISH };
+export const LANGUAGE_BANKS = { SOMALI, ARABIC, ARABIC_LETTERS, ENGLISH, SOMALI_ABC, ENGLISH_ABC_WORDS };

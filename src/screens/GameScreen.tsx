@@ -11,7 +11,7 @@ import { Button } from '../components/ui';
 import { createGame, createReducer, isPractice, pullFor } from '../engine/game';
 import { answerLabel } from '../engine/questions';
 import type { GameConfig, GameState } from '../engine/types';
-import { DIFFICULTY_LABEL, OP_LABEL } from '../engine/types';
+import { DIFFICULTY_LABEL, OP_LABEL, isLanguage } from '../engine/types';
 
 const MODE_LABEL = { pvp: 'Player vs Player', practice: 'Practice', challenge: 'Challenge', mixed: 'Mixed Mode' } as const;
 
@@ -227,7 +227,9 @@ export function GameScreen({ config, showExplanations, soundOn, onToggleSound, o
         <div className="min-w-0 flex-1 text-center">
           <div className="truncate text-[clamp(14px,2.4vw,20px)] font-bold text-ink">{MODE_LABEL[config.mode]}</div>
           <div className="truncate text-xs font-medium text-ink-soft sm:text-sm short:hidden">
-            {OP_LABEL[config.operation]} · {DIFFICULTY_LABEL[config.difficulty]}
+            {OP_LABEL[config.operation]}
+            {isLanguage(config.operation) && config.focus === 'letters' && ' ABC'}
+            {isLanguage(config.operation) && config.focus === 'words' && ' Words'} · {DIFFICULTY_LABEL[config.difficulty]}
             {practice && ` · Question ${Math.min(state.round, config.practiceLength)} of ${config.practiceLength}`}
           </div>
         </div>

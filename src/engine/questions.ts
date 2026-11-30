@@ -1,4 +1,4 @@
-import type { Difficulty, OpChoice, Operation, Question } from './types';
+import type { Difficulty, LangFocus, OpChoice, Operation, Question } from './types';
 import { OPERATIONS, OP_SYMBOL, isLanguage } from './types';
 import { languageQuestion } from './languages';
 
@@ -174,11 +174,12 @@ export function generateQuestion(
   difficulty: Difficulty,
   rng: Rng = Math.random,
   avoid: readonly string[] = [],
+  focus: LangFocus = 'both',
 ): Question {
   let q: Question | null = null;
   for (let tries = 0; tries < 25; tries++) {
     if (isLanguage(choice)) {
-      q = languageQuestion(choice, difficulty, rng);
+      q = languageQuestion(choice, difficulty, rng, focus);
     } else {
       const op = choice === 'mixed' ? pick(rng, OPERATIONS) : choice;
       const [a, b] = operands(op, difficulty, rng);

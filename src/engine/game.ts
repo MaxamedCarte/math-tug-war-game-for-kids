@@ -45,7 +45,7 @@ export function isPractice(config: GameConfig): boolean {
 }
 
 export function createGame(config: GameConfig, rng: Rng = Math.random): GameState {
-  const question = generateQuestion(config.operation, config.difficulty, rng);
+  const question = generateQuestion(config.operation, config.difficulty, rng, [], config.focus);
   return {
     config,
     status: 'ready',
@@ -180,7 +180,7 @@ export function createReducer(rng: Rng = Math.random) {
 
       case 'NEXT_ROUND': {
         if (state.status !== 'roundOver') return state;
-        const question = generateQuestion(state.config.operation, state.config.difficulty, rng, state.recent);
+        const question = generateQuestion(state.config.operation, state.config.difficulty, rng, state.recent, state.config.focus);
         return {
           ...state,
           status: 'playing',

@@ -46,7 +46,8 @@ export function QuestionCard({
             {OP_LABEL[question.op]} · Q{round}
           </span>
           {question.choices ? (
-            <span data-testid="question" data-answer-key={question.key} dir="auto" className="max-w-[min(90vw,720px)] text-center text-[clamp(20px,min(4.6vh,6vw),40px)] short:text-[20px] font-bold leading-tight">
+            <span data-testid="question" data-answer-key={question.key} dir="auto" className="flex max-w-[min(90vw,720px)] flex-col items-center text-center text-[clamp(20px,min(4.6vh,6vw),40px)] short:text-[20px] font-bold leading-tight">
+              {question.picture && <Picture picture={question.picture} />}
               {question.text}
               {revealed && (
                 <motion.span
@@ -149,5 +150,24 @@ export function Explanation({ question, startOpen }: { question: Question; start
         </motion.ol>
       )}
     </div>
+  );
+}
+
+/** The big picture to recognise. Counting pictures (several emoji) get smaller and wrap. */
+export function Picture({ picture }: { picture: string }) {
+  const many = picture.includes(' ');
+  return (
+    <motion.span
+      role="img"
+      aria-label="picture"
+      className={`mb-1 block max-w-[min(80vw,560px)] leading-none ${
+        many ? 'text-[clamp(28px,min(6vh,8vw),52px)] tracking-tight' : 'text-[clamp(56px,min(13vh,18vw),120px)] short:text-[48px]'
+      }`}
+      initial={{ scale: 0.4, rotate: -10 }}
+      animate={{ scale: 1, rotate: 0 }}
+      transition={{ type: 'spring', stiffness: 380, damping: 12, delay: 0.1 }}
+    >
+      {picture}
+    </motion.span>
   );
 }

@@ -55,6 +55,8 @@ export interface Question {
   answer: number;
   /** Display text, e.g. "7 × 8" or "What is 'lion' in Somali?" */
   text: string;
+  /** A big picture to recognise (emoji), shown above the question. */
+  picture?: string;
   /** Multiple-choice options (language questions). Absent for maths. */
   choices?: string[];
   /** Short step-by-step explanation lines. */

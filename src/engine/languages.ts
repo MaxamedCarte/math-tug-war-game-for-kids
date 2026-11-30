@@ -1,4 +1,5 @@
 import type { Difficulty, LangFocus, Language, Question } from './types';
+import { ARABIC, ENGLISH_SPELLING, NO_PICTURE, SOMALI, type Category, type Word } from './wordbanks';
 
 type Rng = () => number;
 
@@ -7,323 +8,6 @@ type Rng = () => number;
  * 1-based number of the right choice, so the game engine (which compares
  * numbers) works for every subject without changes.
  */
-
-// ---------------------------------------------------------------------------
-// Vocabulary banks (Somali & Arabic)
-// ---------------------------------------------------------------------------
-
-/** [English, word, emoji, Arabic transliteration?] */
-type Word = [en: string, word: string, emoji: string, say?: string];
-
-interface Category {
-  name: string;
-  /** Lowest difficulty this category appears at. */
-  level: Difficulty;
-  words: Word[];
-}
-
-const SOMALI: Category[] = [
-  {
-    name: 'numbers',
-    level: 'beginner',
-    words: [
-      ['one', 'kow', '1️⃣'],
-      ['two', 'laba', '2️⃣'],
-      ['three', 'saddex', '3️⃣'],
-      ['four', 'afar', '4️⃣'],
-      ['five', 'shan', '5️⃣'],
-      ['six', 'lix', '6️⃣'],
-      ['seven', 'toddoba', '7️⃣'],
-      ['eight', 'siddeed', '8️⃣'],
-      ['nine', 'sagaal', '9️⃣'],
-      ['ten', 'toban', '🔟'],
-    ],
-  },
-  {
-    name: 'colours',
-    level: 'beginner',
-    words: [
-      ['red', 'cas', '🔴'],
-      ['blue', 'buluug', '🔵'],
-      ['green', 'cagaar', '🟢'],
-      ['yellow', 'jaalle', '🟡'],
-      ['black', 'madow', '⚫'],
-      ['white', 'cad', '⚪'],
-    ],
-  },
-  {
-    name: 'animals',
-    level: 'beginner',
-    words: [
-      ['lion', 'libaax', '🦁'],
-      ['camel', 'geel', '🐪'],
-      ['cow', 'sac', '🐄'],
-      ['dog', 'eey', '🐕'],
-      ['cat', 'bisad', '🐈'],
-      ['bird', 'shimbir', '🐦'],
-      ['fish', 'kalluun', '🐟'],
-      ['horse', 'faras', '🐎'],
-      ['elephant', 'maroodi', '🐘'],
-      ['donkey', 'dameer', '🫏'],
-    ],
-  },
-  {
-    name: 'greetings',
-    level: 'beginner',
-    words: [
-      ['yes', 'haa', '👍'],
-      ['no', 'maya', '👎'],
-      ['thank you', 'mahadsanid', '🙏'],
-      ['goodbye', 'nabad gelyo', '👋'],
-      ['good morning', 'subax wanaagsan', '🌅'],
-      ['please', 'fadlan', '🥺'],
-      ['welcome', 'soo dhawoow', '🤗'],
-    ],
-  },
-  {
-    name: 'family',
-    level: 'intermediate',
-    words: [
-      ['mother', 'hooyo', '👩'],
-      ['father', 'aabo', '👨'],
-      ['brother or sister', 'walaal', '🧒'],
-      ['grandmother', 'ayeeyo', '👵'],
-      ['grandfather', 'awoowe', '👴'],
-      ['uncle', 'adeer', '🧔'],
-    ],
-  },
-  {
-    name: 'body',
-    level: 'intermediate',
-    words: [
-      ['head', 'madax', '🙂'],
-      ['eye', 'il', '👁️'],
-      ['hand', 'gacan', '✋'],
-      ['foot', 'cag', '🦶'],
-      ['nose', 'san', '👃'],
-      ['ear', 'dheg', '👂'],
-      ['mouth', 'af', '👄'],
-      ['hair', 'timo', '💇'],
-    ],
-  },
-  {
-    name: 'food',
-    level: 'intermediate',
-    words: [
-      ['water', 'biyo', '💧'],
-      ['milk', 'caano', '🥛'],
-      ['bread', 'rooti', '🍞'],
-      ['rice', 'bariis', '🍚'],
-      ['meat', 'hilib', '🍖'],
-      ['banana', 'moos', '🍌'],
-      ['egg', 'ukun', '🥚'],
-      ['tea', 'shaah', '🍵'],
-      ['honey', 'malab', '🍯'],
-    ],
-  },
-  {
-    name: 'home & school',
-    level: 'intermediate',
-    words: [
-      ['house', 'guri', '🏠'],
-      ['book', 'buug', '📖'],
-      ['pen', 'qalin', '🖊️'],
-      ['table', 'miis', '🪑'],
-      ['chair', 'kursi', '💺'],
-      ['door', 'albaab', '🚪'],
-      ['school', 'dugsi', '🏫'],
-      ['teacher', 'macallin', '🧑‍🏫'],
-    ],
-  },
-  {
-    name: 'nature',
-    level: 'advanced',
-    words: [
-      ['sun', 'qorrax', '☀️'],
-      ['moon', 'dayax', '🌙'],
-      ['star', 'xiddig', '⭐'],
-      ['rain', 'roob', '🌧️'],
-      ['sea', 'bad', '🌊'],
-      ['tree', 'geed', '🌳'],
-      ['mountain', 'buur', '⛰️'],
-      ['river', 'webi', '🏞️'],
-    ],
-  },
-  {
-    name: 'days',
-    level: 'advanced',
-    words: [
-      ['Monday', 'Isniin', '📅'],
-      ['Tuesday', 'Talaado', '📅'],
-      ['Wednesday', 'Arbaco', '📅'],
-      ['Thursday', 'Khamiis', '📅'],
-      ['Friday', 'Jimce', '📅'],
-      ['Saturday', 'Sabti', '📅'],
-      ['Sunday', 'Axad', '📅'],
-    ],
-  },
-  {
-    name: 'time',
-    level: 'advanced',
-    words: [
-      ['today', 'maanta', '📆'],
-      ['tomorrow', 'berri', '➡️'],
-      ['yesterday', 'shalay', '⬅️'],
-      ['night', 'habeen', '🌃'],
-      ['day', 'maalin', '🌞'],
-    ],
-  },
-];
-
-const ARABIC: Category[] = [
-  {
-    name: 'numbers',
-    level: 'beginner',
-    words: [
-      ['one', 'واحد', '1️⃣', 'wāḥid'],
-      ['two', 'اثنان', '2️⃣', 'ithnān'],
-      ['three', 'ثلاثة', '3️⃣', 'thalātha'],
-      ['four', 'أربعة', '4️⃣', 'arbaʿa'],
-      ['five', 'خمسة', '5️⃣', 'khamsa'],
-      ['six', 'ستة', '6️⃣', 'sitta'],
-      ['seven', 'سبعة', '7️⃣', 'sabʿa'],
-      ['eight', 'ثمانية', '8️⃣', 'thamāniya'],
-      ['nine', 'تسعة', '9️⃣', 'tisʿa'],
-      ['ten', 'عشرة', '🔟', 'ʿashara'],
-    ],
-  },
-  {
-    name: 'colours',
-    level: 'beginner',
-    words: [
-      ['red', 'أحمر', '🔴', 'aḥmar'],
-      ['blue', 'أزرق', '🔵', 'azraq'],
-      ['green', 'أخضر', '🟢', 'akhḍar'],
-      ['yellow', 'أصفر', '🟡', 'aṣfar'],
-      ['black', 'أسود', '⚫', 'aswad'],
-      ['white', 'أبيض', '⚪', 'abyaḍ'],
-    ],
-  },
-  {
-    name: 'animals',
-    level: 'beginner',
-    words: [
-      ['lion', 'أسد', '🦁', 'asad'],
-      ['camel', 'جمل', '🐪', 'jamal'],
-      ['cow', 'بقرة', '🐄', 'baqara'],
-      ['dog', 'كلب', '🐕', 'kalb'],
-      ['cat', 'قطة', '🐈', 'qiṭṭa'],
-      ['bird', 'طائر', '🐦', 'ṭāʾir'],
-      ['fish', 'سمكة', '🐟', 'samaka'],
-      ['horse', 'حصان', '🐎', 'ḥiṣān'],
-      ['elephant', 'فيل', '🐘', 'fīl'],
-    ],
-  },
-  {
-    name: 'greetings',
-    level: 'beginner',
-    words: [
-      ['hello (peace be upon you)', 'السلام عليكم', '👋', 'as-salāmu ʿalaykum'],
-      ['thank you', 'شكرا', '🙏', 'shukran'],
-      ['yes', 'نعم', '👍', 'naʿam'],
-      ['no', 'لا', '👎', 'lā'],
-      ['goodbye', 'مع السلامة', '🚶', 'maʿa as-salāma'],
-      ['good morning', 'صباح الخير', '🌅', 'ṣabāḥ al-khayr'],
-      ['welcome', 'أهلا وسهلا', '🤗', 'ahlan wa sahlan'],
-    ],
-  },
-  {
-    name: 'family',
-    level: 'intermediate',
-    words: [
-      ['mother', 'أم', '👩', 'umm'],
-      ['father', 'أب', '👨', 'ab'],
-      ['brother', 'أخ', '👦', 'akh'],
-      ['sister', 'أخت', '👧', 'ukht'],
-      ['grandmother', 'جدة', '👵', 'jadda'],
-      ['grandfather', 'جد', '👴', 'jadd'],
-    ],
-  },
-  {
-    name: 'body',
-    level: 'intermediate',
-    words: [
-      ['head', 'رأس', '🙂', 'raʾs'],
-      ['eye', 'عين', '👁️', 'ʿayn'],
-      ['hand', 'يد', '✋', 'yad'],
-      ['nose', 'أنف', '👃', 'anf'],
-      ['ear', 'أذن', '👂', 'udhun'],
-      ['mouth', 'فم', '👄', 'fam'],
-      ['hair', 'شعر', '💇', 'shaʿr'],
-    ],
-  },
-  {
-    name: 'food',
-    level: 'intermediate',
-    words: [
-      ['water', 'ماء', '💧', 'māʾ'],
-      ['milk', 'حليب', '🥛', 'ḥalīb'],
-      ['bread', 'خبز', '🍞', 'khubz'],
-      ['rice', 'أرز', '🍚', 'aruzz'],
-      ['meat', 'لحم', '🍖', 'laḥm'],
-      ['banana', 'موز', '🍌', 'mawz'],
-      ['egg', 'بيضة', '🥚', 'bayḍa'],
-      ['tea', 'شاي', '🍵', 'shāy'],
-      ['honey', 'عسل', '🍯', 'ʿasal'],
-    ],
-  },
-  {
-    name: 'home & school',
-    level: 'intermediate',
-    words: [
-      ['house', 'بيت', '🏠', 'bayt'],
-      ['book', 'كتاب', '📖', 'kitāb'],
-      ['pen', 'قلم', '🖊️', 'qalam'],
-      ['table', 'طاولة', '🪑', 'ṭāwila'],
-      ['chair', 'كرسي', '💺', 'kursī'],
-      ['door', 'باب', '🚪', 'bāb'],
-      ['school', 'مدرسة', '🏫', 'madrasa'],
-      ['teacher', 'معلم', '🧑‍🏫', 'muʿallim'],
-    ],
-  },
-  {
-    name: 'nature',
-    level: 'advanced',
-    words: [
-      ['sun', 'شمس', '☀️', 'shams'],
-      ['moon', 'قمر', '🌙', 'qamar'],
-      ['star', 'نجمة', '⭐', 'najma'],
-      ['rain', 'مطر', '🌧️', 'maṭar'],
-      ['sea', 'بحر', '🌊', 'baḥr'],
-      ['tree', 'شجرة', '🌳', 'shajara'],
-      ['mountain', 'جبل', '⛰️', 'jabal'],
-      ['river', 'نهر', '🏞️', 'nahr'],
-    ],
-  },
-  {
-    name: 'days',
-    level: 'advanced',
-    words: [
-      ['Sunday', 'الأحد', '📅', 'al-aḥad'],
-      ['Monday', 'الاثنين', '📅', 'al-ithnayn'],
-      ['Tuesday', 'الثلاثاء', '📅', 'ath-thulāthāʾ'],
-      ['Wednesday', 'الأربعاء', '📅', 'al-arbiʿāʾ'],
-      ['Thursday', 'الخميس', '📅', 'al-khamīs'],
-      ['Friday', 'الجمعة', '📅', 'al-jumʿa'],
-      ['Saturday', 'السبت', '📅', 'as-sabt'],
-    ],
-  },
-  {
-    name: 'time',
-    level: 'advanced',
-    words: [
-      ['today', 'اليوم', '📆', 'al-yawm'],
-      ['tomorrow', 'غدا', '➡️', 'ghadan'],
-      ['yesterday', 'أمس', '⬅️', 'ams'],
-      ['night', 'ليل', '🌃', 'layl'],
-    ],
-  },
-];
 
 /** The full Arabic alphabet in order, with each letter's name. */
 const ARABIC_LETTERS: [letter: string, name: string][] = [
@@ -401,6 +85,16 @@ type EnglishItem = [q: string, right: string, w1: string, w2: string, w3: string
 
 const ENGLISH: Record<Difficulty, EnglishItem[]> = {
   beginner: [
+    ['What is the opposite of OPEN?', 'closed', 'door', 'big', 'out', 'You open a door, then it is closed 🚪.'],
+    ['What is the opposite of NEW?', 'old', 'shiny', 'big', 'toy', 'A new toy is just bought. An old toy has been played with a lot.'],
+    ['What is the opposite of IN?', 'out', 'on', 'under', 'into', 'The cat goes in the box, then comes out 📦.'],
+    ['Which word rhymes with FROG?', 'log', 'fish', 'jump', 'pond', 'frOG and lOG both end with the "og" sound 🐸.'],
+    ['Which word rhymes with HEN?', 'ten', 'egg', 'hat', 'hop', 'hEN and tEN both end with the "en" sound.'],
+    ['Which word rhymes with BOAT?', 'coat', 'ship', 'bat', 'sea', 'bOAT and cOAT both end with the "oat" sound.'],
+    ['Which word starts with M?', 'monkey', 'nest', 'apple', 'window', 'Monkey begins with M: mmm-monkey 🐒.'],
+    ['Which one can fly?', 'bird', 'stone', 'cup', 'shoe', 'A bird 🐦 has wings, so it can fly.'],
+    ['Which one is a number?', 'seven', 'sun', 'sing', 'seat', 'Seven is a number: 7.'],
+    ['Which one do we wear on our feet?', 'shoes', 'hat', 'gloves', 'scarf', 'Shoes 👟 go on our feet.'],
     ['What is the opposite of BIG?', 'small', 'tall', 'huge', 'red', 'Big things are large. Small things are little.'],
     ['What is the opposite of HOT?', 'cold', 'warm', 'sunny', 'fire', 'Fire is hot 🔥, ice is cold 🧊.'],
     ['What is the opposite of UP?', 'down', 'top', 'high', 'on', 'A ball goes up, then comes down.'],
@@ -423,6 +117,16 @@ const ENGLISH: Record<Difficulty, EnglishItem[]> = {
     ['How many letters are in DOG?', 'three', 'two', 'four', 'five', 'D - O - G: three letters.'],
   ],
   intermediate: [
+    ['One leaf, many …', 'leaves', 'leafs', 'leafes', 'leaf', 'Words ending in -f often change to -ves: leaf → leaves 🍂.'],
+    ['One knife, two …', 'knives', 'knifes', 'knifs', 'knive', 'Knife → knives: the f changes to v and we add -es.'],
+    ['One baby, two …', 'babies', 'babys', 'babyes', 'baby', 'Change y to i and add -es: baby → babies 👶.'],
+    ['Today I sleep. Yesterday I …', 'slept', 'sleeped', 'sleepd', 'sleeps', 'Sleep is special in the past: I slept 😴.'],
+    ['Today I drink. Yesterday I …', 'drank', 'drinked', 'drunk', 'drinks', 'Drink is special in the past: I drank.'],
+    ['Today birds fly. Yesterday birds …', 'flew', 'flied', 'flyed', 'flown', 'Fly is special in the past: they flew 🐦.'],
+    ['What is the opposite of BRAVE?', 'scared', 'strong', 'brave', 'happy', 'A brave person is not scared.'],
+    ['Fill the gap: I ___ a cat.', 'have', 'has', 'having', 'haves', 'With I we use have: I have a cat.'],
+    ['Which word is a place?', 'park', 'jump', 'happy', 'slowly', 'A park 🏞️ is a place you can go to.'],
+    ['Which word has the most letters?', 'elephant', 'cat', 'dog', 'bee', 'e-l-e-p-h-a-n-t has 8 letters.'],
     ['One child, two …', 'children', 'childs', 'childes', 'childrens', 'Child is special: one child, many children.'],
     ['One mouse, two …', 'mice', 'mouses', 'mices', 'meese', 'Mouse is special: one mouse, many mice 🐭.'],
     ['One foot, two …', 'feet', 'foots', 'feets', 'footes', 'Foot is special: one foot, two feet 🦶🦶.'],
@@ -445,6 +149,16 @@ const ENGLISH: Record<Difficulty, EnglishItem[]> = {
     ['Which word is a noun (a thing)?', 'ball', 'run', 'happy', 'quickly', 'A noun is a person, place or thing. A ball is a thing ⚽.'],
   ],
   advanced: [
+    ['Which word means the same as ANGRY?', 'furious', 'calm', 'cheerful', 'sleepy', 'Furious means very, very angry 😠.'],
+    ['Which word is the opposite of ANCIENT?', 'modern', 'old', 'historic', 'dusty', 'Ancient means very old. Modern means new and up to date.'],
+    ['Which spelling is correct?', 'necessary', 'neccessary', 'necesary', 'nessesary', 'One Collar and two Sleeves: one c, two s.'],
+    ['Which spelling is correct?', 'different', 'diffrent', 'diferent', 'differant', 'Say it slowly: dif-fer-ent.'],
+    ['Which one is a question?', 'Where is my bag?', 'My bag is here.', 'I like my bag.', 'Put the bag down.', 'A question asks something and ends with a question mark ?'],
+    ['Fill the gap: He is ___ than me.', 'taller', 'more tall', 'tallest', 'tall', 'When we compare two people we add -er: taller.'],
+    ['Fill the gap: I ___ my homework yesterday.', 'did', 'done', 'do', 'doed', 'Do is special in the past: I did it.'],
+    ['Which word sounds like "two"?', 'too', 'tow', 'toe', 'tea', 'Two (2), too (also) and to all sound the same!'],
+    ['Fill the gap: The children ___ in the garden.', 'are playing', 'is playing', 'am playing', 'playing is', 'Children means more than one, so we use are.'],
+    ['Which word is a pronoun (used instead of a name)?', 'she', 'girl', 'Amina', 'pretty', 'She can be used instead of a name: Amina → she.'],
     ['Which word means the same as HAPPY?', 'joyful', 'angry', 'tired', 'gloomy', 'Joyful means full of joy — happy!'],
     ['Which word means the same as BIG?', 'enormous', 'tiny', 'narrow', 'short', 'Enormous means very, very big 🐘.'],
     ['Which word means the same as CLEVER?', 'smart', 'silly', 'lazy', 'slow', 'Smart and clever both mean good at thinking 🧠.'],
@@ -516,50 +230,105 @@ function show(w: Word): string {
   return w[3] ? `${w[1]} · ${w[3]}` : w[1];
 }
 
+const COUNT_OBJECTS = ['🍎', '⭐', '🎈', '🐥', '🌸', '⚽'];
+
+function canPicture(cat: Category, w: Word): boolean {
+  return !!cat.picture && !NO_PICTURE.has(w[0]);
+}
+
+/** The big picture shown for a word. Numbers become that many objects to count. */
+function pictureOf(cat: Category, w: Word, rng: Rng): string {
+  if (cat.name === 'numbers') {
+    const n = cat.words.indexOf(w) + 1;
+    return Array.from({ length: n }, () => '').fill(pick(rng, COUNT_OBJECTS)).join(' ');
+  }
+  return w[2];
+}
+
+/** The picture used as an answer button (numbers show as digits). */
+function pictureChoice(cat: Category, w: Word): string {
+  return cat.name === 'numbers' ? String(cat.words.indexOf(w) + 1) : w[2];
+}
+
 function vocabQuestion(lang: 'somali' | 'arabic', difficulty: Difficulty, rng: Rng): Question {
   const bank = lang === 'somali' ? SOMALI : ARABIC;
   const lvl = LEVEL_ORDER.indexOf(difficulty);
-  // Beginners stay on beginner words; harder levels lean on their own new words
-  // but still revisit earlier ones.
+  // Each level leans on its own new words but still revisits earlier ones.
   const own = bank.filter((c) => c.level === difficulty);
   const all = bank.filter((c) => LEVEL_ORDER.indexOf(c.level) <= lvl);
+  const cat = rng() < 0.6 || all.length === own.length ? pick(rng, own) : pick(rng, all);
+  const name = LANG_NAME[lang];
 
+  // Picture questions: see the picture, pick the word — or read the word, pick the picture.
+  const picWords = cat.words.filter((w) => canPicture(cat, w));
+  if (picWords.length >= 4) {
+    const word = pick(rng, picWords);
+    const wrong = others(rng, picWords, word, 3);
+    const [en, target, , say] = word;
+    const steps = [
+      `${word[2]} is “${en}”. In ${name} that is ${target}${say ? ` (say: ${say})` : ''}.`,
+      'Say it out loud three times!',
+    ];
+    if (rng() < 0.55) {
+      const ask = (cat.ask ?? 'What is this in {L}?').replace('{L}', name);
+      return {
+        ...choiceQuestion(rng, lang, `${lang}-pic-${en}`, ask, show(word), wrong.map(show), steps),
+        picture: pictureOf(cat, word, rng),
+      };
+    }
+    return choiceQuestion(
+      rng,
+      lang,
+      `${lang}-findpic-${target}`,
+      `Which picture is ${show(word)}?`,
+      pictureChoice(cat, word),
+      wrong.map((w) => pictureChoice(cat, w)),
+      steps,
+    );
+  }
 
-  const cat = rng() < 0.65 || all.length === own.length ? pick(rng, own) : pick(rng, all);
+  // Words without a clear picture (greetings, family, days…) are asked in text.
   const word = pick(rng, cat.words);
   const wrongWords = others(rng, cat.words, word, 3);
-  const name = LANG_NAME[lang];
   const [en, target, emoji, say] = word;
   const steps = [
     `${emoji} “${en}” in ${name} is ${target}${say ? ` (say: ${say})` : ''}.`,
     `It’s one of the ${cat.name} words. Say it out loud three times!`,
   ];
-
-  // Beginners always go English → language; harder levels also go the other way.
   const reverse = difficulty !== 'beginner' && rng() < 0.5;
   if (reverse) {
-    return choiceQuestion(
-      rng,
-      lang,
-      `${lang}-from-${target}`,
-      `What does ${show(word)} mean?`,
-      en,
-      wrongWords.map((w) => w[0]),
-      steps,
-    );
+    return choiceQuestion(rng, lang, `${lang}-from-${target}`, `What does ${show(word)} mean?`, en, wrongWords.map((w) => w[0]), steps);
   }
-  return choiceQuestion(
-    rng,
-    lang,
-    `${lang}-to-${en}`,
-    `${emoji} How do you say “${en}” in ${name}?`,
-    show(word),
-    wrongWords.map(show),
-    steps,
-  );
+  return choiceQuestion(rng, lang, `${lang}-to-${en}`, `How do you say “${en}” in ${name}?`, show(word), wrongWords.map(show), steps);
+}
+
+/** English picture questions: name the picture, or spot the right spelling. */
+function englishPicture(difficulty: Difficulty, rng: Rng): Question {
+  if (rng() < 0.5) {
+    const [right, emoji, w1, w2, w3] = pick(rng, ENGLISH_SPELLING[difficulty]);
+    return {
+      ...choiceQuestion(rng, 'english', `english-spell-${right}`, 'How do you spell this?', right, [w1, w2, w3], [
+        `${emoji} is spelled ${right.toUpperCase().split('').join(' - ')}.`,
+        'Spell it out loud letter by letter!',
+      ]),
+      picture: emoji,
+    };
+  }
+  const lvl = LEVEL_ORDER.indexOf(difficulty);
+  const cats = SOMALI.filter((c) => c.picture && c.name !== 'numbers' && LEVEL_ORDER.indexOf(c.level) <= lvl);
+  const cat = pick(rng, cats);
+  const words = cat.words.filter((w) => canPicture(cat, w));
+  const word = pick(rng, words);
+  const wrong = others(rng, words, word, 3).map((w) => w[0]);
+  const ask = cat.ask ? cat.ask.replace('Say it in {L}!', 'Pick the word!').replace(' in {L}', '') : 'What is this?';
+  return {
+    ...choiceQuestion(rng, 'english', `english-pic-${word[0]}`, ask, word[0], wrong, [`${word[2]} is “${word[0]}”.`]),
+    picture: word[2],
+  };
 }
 
 function englishQuestion(difficulty: Difficulty, rng: Rng): Question {
+  if (rng() < 0.4) return englishPicture(difficulty, rng);
   const items = ENGLISH[difficulty];
   const i = Math.floor(rng() * items.length);
   const [q, right, w1, w2, w3, why] = items[i];
@@ -640,15 +409,18 @@ function englishAbc(difficulty: Difficulty, rng: Rng): Question {
     if (r < 0.55) {
       const [word, emoji] = pick(rng, ENGLISH_ABC_WORDS);
       const letter = word[0].toUpperCase();
-      return choiceQuestion(
-        rng,
-        'english',
-        `english-abc-first-${word}`,
-        `${emoji} What letter does “${word}” start with?`,
-        letter,
-        others(rng, ENGLISH_ABC, letter, 3),
-        [`${emoji} ${word} starts with ${letter}: ${letter.toLowerCase()}-${letter.toLowerCase()}-${word}!`],
-      );
+      return {
+        ...choiceQuestion(
+          rng,
+          'english',
+          `english-abc-first-${word}`,
+          `What letter does “${word}” start with?`,
+          letter,
+          others(rng, ENGLISH_ABC, letter, 3),
+          [`${emoji} ${word} starts with ${letter}: ${letter.toLowerCase()}-${letter.toLowerCase()}-${word}!`],
+        ),
+        picture: emoji,
+      };
     }
     return orderQuestion(rng, 'english', ENGLISH_ABC, 'after', (l) => l, 'ABC');
   }
@@ -769,4 +541,4 @@ export function languageQuestion(lang: Language, difficulty: Difficulty, rng: Rn
 }
 
 /** Exposed for tests. */
-export const LANGUAGE_BANKS = { SOMALI, ARABIC, ARABIC_LETTERS, ENGLISH, SOMALI_ABC, ENGLISH_ABC_WORDS };
+export const LANGUAGE_BANKS = { SOMALI, ARABIC, ARABIC_LETTERS, ENGLISH, ENGLISH_SPELLING, SOMALI_ABC, ENGLISH_ABC_WORDS };

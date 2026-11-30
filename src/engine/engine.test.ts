@@ -396,6 +396,48 @@ describe('language subjects', () => {
     }
   });
 
+  it('picture categories have a different picture for every word', () => {
+    for (const bank of [LANGUAGE_BANKS.SOMALI, LANGUAGE_BANKS.ARABIC]) {
+      for (const cat of bank.filter((c) => c.picture)) {
+        expect(new Set(cat.words.map((w) => w[2])).size).toBe(cat.words.length);
+      }
+    }
+  });
+
+  it('picture words are asked with pictures, not the English word', () => {
+    const rng = seeded(31);
+    let pictures = 0;
+    let findPicture = 0;
+    for (let i = 0; i < 400; i++) {
+      const q = generateQuestion('somali', 'beginner', rng, [], 'words');
+      if (q.picture) {
+        pictures++;
+        if (q.key.startsWith('somali-pic-')) expect(q.text).not.toContain(q.key.replace('somali-pic-', '“'));
+      }
+      if (q.key.startsWith('somali-findpic-')) findPicture++;
+    }
+    expect(pictures).toBeGreaterThan(100);
+    expect(findPicture).toBeGreaterThan(100);
+  });
+
+  it('counting pictures show the right number of objects', () => {
+    const rng = seeded(8);
+    for (let i = 0; i < 500; i++) {
+      const q = generateQuestion('arabic', 'beginner', rng, [], 'words');
+      if (q.text.startsWith('How many')) {
+        const n = q.picture!.split(' ').length;
+        const nums = LANGUAGE_BANKS.ARABIC[0].words;
+        expect(q.choices![q.answer - 1].startsWith(nums[n - 1][1])).toBe(true);
+      }
+    }
+  });
+
+  it('every English spelling item has four different options', () => {
+    for (const items of Object.values(LANGUAGE_BANKS.ENGLISH_SPELLING)) {
+      for (const [right, , ...wrong] of items) expect(new Set([right, ...wrong]).size).toBe(4);
+    }
+  });
+
   it('every English item has four different options', () => {
     for (const items of Object.values(LANGUAGE_BANKS.ENGLISH)) {
       for (const [, ...opts] of items) expect(new Set(opts.slice(0, 4)).size).toBe(4);

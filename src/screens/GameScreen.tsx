@@ -5,7 +5,7 @@ import { setMusic } from '../audio/music';
 import { play } from '../audio/sound';
 import { Character, type Mood } from '../components/Character';
 import { CORRECT_CHEERS, MAX_DIGITS, PlayerPanel, TRY_CHEERS, cheer } from '../components/PlayerPanel';
-import { Explanation, QuestionCard } from '../components/QuestionCard';
+import { Explanation, Picture, QuestionCard } from '../components/QuestionCard';
 import { TugArena } from '../components/TugArena';
 import { Button } from '../components/ui';
 import { createGame, createReducer, isPractice, pullFor } from '../engine/game';
@@ -407,7 +407,8 @@ function RoundSummary({ state, startOpen, onNext }: { state: GameState; startOpe
         <div className="text-[clamp(32px,6vh,48px)] leading-none">{emoji}</div>
         <h2 className="text-2xl font-bold leading-tight">{title}</h2>
         {question.choices ? (
-          <div dir="auto" className="rounded-2xl bg-white px-5 py-2 text-[clamp(18px,3.4vh,26px)] font-bold leading-snug shadow-inner">
+          <div dir="auto" className="flex flex-col items-center rounded-2xl bg-white px-5 py-2 text-[clamp(18px,3.4vh,26px)] font-bold leading-snug shadow-inner">
+            {question.picture && <Picture picture={question.picture} />}
             {question.text}
             <div className="text-mint-dark">✅ {answerLabel(question, question.answer)}</div>
           </div>

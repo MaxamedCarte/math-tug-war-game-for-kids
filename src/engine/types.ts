@@ -57,6 +57,10 @@ export interface Question {
   text: string;
   /** A big picture to recognise (emoji), shown above the question. */
   picture?: string;
+  /** A word shown big on its own (e.g. "بقرة"), answered by tapping its picture. */
+  bigWord?: string;
+  /** Show only the picture / big word; `text` is kept for screen readers. */
+  hideText?: boolean;
   /** Multiple-choice options (language questions). Absent for maths. */
   choices?: string[];
   /** Short step-by-step explanation lines. */

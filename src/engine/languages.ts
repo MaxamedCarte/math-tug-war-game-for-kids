@@ -274,17 +274,22 @@ function vocabQuestion(lang: 'somali' | 'arabic', difficulty: Difficulty, rng: R
       return {
         ...choiceQuestion(rng, lang, `${lang}-pic-${en}`, ask, show(word), wrong.map(show), steps),
         picture: pictureOf(cat, word, rng),
+        hideText: true,
       };
     }
-    return choiceQuestion(
-      rng,
-      lang,
-      `${lang}-findpic-${target}`,
-      `Which picture is ${show(word)}?`,
-      pictureChoice(cat, word),
-      wrong.map((w) => pictureChoice(cat, w)),
-      steps,
-    );
+    return {
+      ...choiceQuestion(
+        rng,
+        lang,
+        `${lang}-findpic-${target}`,
+        `Which picture is ${show(word)}?`,
+        pictureChoice(cat, word),
+        wrong.map((w) => pictureChoice(cat, w)),
+        steps,
+      ),
+      bigWord: target,
+      hideText: true,
+    };
   }
 
   // Words without a clear picture (greetings, family, days…) are asked in text.
@@ -312,6 +317,7 @@ function englishPicture(difficulty: Difficulty, rng: Rng): Question {
         'Spell it out loud letter by letter!',
       ]),
       picture: emoji,
+      hideText: true,
     };
   }
   const lvl = LEVEL_ORDER.indexOf(difficulty);
@@ -324,6 +330,7 @@ function englishPicture(difficulty: Difficulty, rng: Rng): Question {
   return {
     ...choiceQuestion(rng, 'english', `english-pic-${word[0]}`, ask, word[0], wrong, [`${word[2]} is “${word[0]}”.`]),
     picture: word[2],
+    hideText: true,
   };
 }
 

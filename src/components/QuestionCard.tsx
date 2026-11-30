@@ -47,8 +47,7 @@ export function QuestionCard({
           </span>
           {question.choices ? (
             <span data-testid="question" data-answer-key={question.key} dir="auto" className="flex max-w-[min(90vw,720px)] flex-col items-center text-center text-[clamp(20px,min(4.6vh,6vw),40px)] short:text-[20px] font-bold leading-tight">
-              {question.picture && <Picture picture={question.picture} />}
-              {question.text}
+              <QuestionPrompt question={question} />
               {revealed && (
                 <motion.span
                   className="mt-1 block text-mint-dark"
@@ -169,5 +168,26 @@ export function Picture({ picture }: { picture: string }) {
     >
       {picture}
     </motion.span>
+  );
+}
+
+/** Picture, big word and/or the question sentence (hidden from view when the picture says it all). */
+export function QuestionPrompt({ question }: { question: Question }) {
+  return (
+    <>
+      {question.picture && <Picture picture={question.picture} />}
+      {question.bigWord && (
+        <motion.span
+          dir="auto"
+          className="block text-[clamp(40px,min(9vh,12vw),84px)] short:text-[36px] leading-tight text-grape-dark"
+          initial={{ scale: 0.4 }}
+          animate={{ scale: 1 }}
+          transition={{ type: 'spring', stiffness: 380, damping: 12, delay: 0.1 }}
+        >
+          {question.bigWord}
+        </motion.span>
+      )}
+      <span className={question.hideText ? 'sr-only' : undefined}>{question.text}</span>
+    </>
   );
 }

@@ -1,5 +1,6 @@
 import { generateQuestion, type Rng } from './questions';
-import type { Attempt, GameConfig, GameState, Operation, PlayerStats } from './types';
+import type { Attempt, GameConfig, GameState, PlayerStats, Topic } from './types';
+import { TOPICS } from './types';
 
 /**
  * Game engine for Math Tug-of-War.
@@ -34,7 +35,7 @@ export function emptyStats(): PlayerStats {
     streak: 0,
     bestStreak: 0,
     fastestMs: null,
-    byOp: { add: tally(), sub: tally(), mul: tally(), div: tally() } as Record<Operation, { correct: number; wrong: number }>,
+    byOp: Object.fromEntries(TOPICS.map((t) => [t, tally()])) as Record<Topic, { correct: number; wrong: number }>,
     advancedCorrect: 0,
   };
 }
@@ -70,7 +71,7 @@ export function pullFor(state: GameState, player: number): number {
   return player === 0 ? Math.max(0, -state.rope) : Math.max(0, state.rope);
 }
 
-function updateStats(s: PlayerStats, correct: boolean, op: Operation, timeMs: number, advanced: boolean): PlayerStats {
+function updateStats(s: PlayerStats, correct: boolean, op: Topic, timeMs: number, advanced: boolean): PlayerStats {
   const byOp = { ...s.byOp, [op]: { ...s.byOp[op] } };
   if (correct) {
     byOp[op].correct++;

@@ -6,8 +6,8 @@ import { Character } from '../components/Character';
 import { Button, Card, Confetti } from '../components/ui';
 import { accuracy } from '../engine/game';
 import type { GameRewards } from '../engine/rewards';
-import type { GameState, Operation } from '../engine/types';
-import { OPERATIONS, OP_SYMBOL } from '../engine/types';
+import type { GameState, Topic } from '../engine/types';
+import { TOPICS, OP_SYMBOL } from '../engine/types';
 
 interface Props {
   state: GameState;
@@ -169,8 +169,8 @@ function Stat({ label, value }: { label: string; value: string | number }) {
   );
 }
 
-function OpBreakdown({ byOp }: { byOp: Record<Operation, { correct: number; wrong: number }> }) {
-  const used = OPERATIONS.filter((op) => byOp[op].correct + byOp[op].wrong > 0);
+function OpBreakdown({ byOp }: { byOp: Record<Topic, { correct: number; wrong: number }> }) {
+  const used = TOPICS.filter((op) => byOp[op].correct + byOp[op].wrong > 0);
   if (used.length < 2) return null;
   return (
     <div className="flex flex-wrap justify-center gap-1.5">

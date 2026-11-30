@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { Home, Pause, Play, RotateCcw, Timer, Volume2, VolumeX } from 'lucide-react';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { setMusic } from '../audio/music';
 import { play } from '../audio/sound';
 import { Character, type Mood } from '../components/Character';
 import { CORRECT_CHEERS, MAX_DIGITS, PlayerPanel, TRY_CHEERS, cheer } from '../components/PlayerPanel';
@@ -8,6 +9,7 @@ import { Explanation, QuestionCard } from '../components/QuestionCard';
 import { TugArena } from '../components/TugArena';
 import { Button } from '../components/ui';
 import { createGame, createReducer, isPractice, pullFor } from '../engine/game';
+import { answerLabel } from '../engine/questions';
 import type { GameConfig, GameState } from '../engine/types';
 import { DIFFICULTY_LABEL, OP_LABEL } from '../engine/types';
 
@@ -59,6 +61,14 @@ export function GameScreen({ config, showExplanations, soundOn, onToggleSound, o
     },
     [editEntry],
   );
+  // Word questions: one tap (or number key) picks a choice and submits it straight away.
+  const choose = useCallback((player: number, n: number) => {
+    const s = stateRef.current;
+    const count = s.question.choices?.length ?? 0;
+    if (n < 1 || n > count) return;
+    play('tap');
+    dispatch({ type: 'SUBMIT', player, value: n, round: s.round });
+  }, []);
   const deleteDigit = useCallback((player: number) => editEntry(player, (v) => v.slice(0, -1)), [editEntry]);
   const submit = useCallback((player: number) => {
     const s = stateRef.current;
@@ -118,7 +128,10 @@ export function GameScreen({ config, showExplanations, soundOn, onToggleSound, o
     });
     if (p.rope !== state.rope) setTimeout(() => play('pull'), 120);
     if (p.status === 'playing' && state.status !== 'playing' && state.roundEndReason === 'timeout') play('timeout');
-    if (p.status !== 'finished' && state.status === 'finished') setTimeout(() => play('win'), 700);
+    if (p.status !== 'finished' && state.status === 'finished') {
+      setMusic(null); // hush the match tune so the win fanfare shines
+      setTimeout(() => play('win'), 700);
+    }
     const secs = state.roundMsLeft === null ? null : Math.ceil(state.roundMsLeft / 1000);
     const prevSecs = p.roundMsLeft === null ? null : Math.ceil(p.roundMsLeft / 1000);
     if (state.status === 'playing' && secs !== null && prevSecs !== null && secs < prevSecs && secs <= 5 && secs > 0) play('tick');
@@ -173,8 +186,13 @@ export function GameScreen({ config, showExplanations, soundOn, onToggleSound, o
       }
       const p2 = practice ? 0 : 1;
       let m: RegExpMatchArray | null;
-      if ((m = code.match(/^Digit(\d)$/))) typeDigit(0, m[1]);
-      else if ((m = code.match(/^Numpad(\d)$/))) typeDigit(p2, m[1]);
+      const choicesOn = !!stateRef.current.question.choices;
+      const press = (player: number, d: string) => {
+        if (choicesOn) choose(player, Number(d));
+        else typeDigit(player, d);
+      };
+      if ((m = code.match(/^Digit(\d)$/))) press(0, m[1]);
+      else if ((m = code.match(/^Numpad(\d)$/))) press(p2, m[1]);
       else if (code === 'Backspace') deleteDigit(0);
       else if (code === 'NumpadDecimal' || code === 'NumpadSubtract' || code === 'Delete') deleteDigit(p2);
       else if (code === 'Enter') submit(0);
@@ -184,7 +202,7 @@ export function GameScreen({ config, showExplanations, soundOn, onToggleSound, o
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [practice, typeDigit, deleteDigit, submit, next, togglePause]);
+  }, [practice, typeDigit, choose, deleteDigit, submit, next, togglePause]);
 
   // ---- derived view state ----
   const revealed = state.status === 'roundOver' || state.status === 'finished';
@@ -264,8 +282,18 @@ export function GameScreen({ config, showExplanations, soundOn, onToggleSound, o
             correct={state.stats[i].correct}
             round={state.round}
             practice={practice}
-            keyHint={practice ? 'Keys: 0–9 · Enter' : i === 0 ? 'Keys: 0–9 · Enter' : 'Numpad · Enter'}
+            keyHint={
+              state.question.choices
+                ? practice || i === 0
+                  ? 'Keys: 1–4'
+                  : 'Numpad 1–4'
+                : practice || i === 0
+                  ? 'Keys: 0–9 · Enter'
+                  : 'Numpad · Enter'
+            }
             mood={moods[i]}
+            choices={state.question.choices}
+            onChoice={(n) => choose(i, n)}
             onDigit={(d) => typeDigit(i, d)}
             onDelete={() => deleteDigit(i)}
             onSubmit={() => submit(i)}
@@ -354,7 +382,7 @@ function RoundSummary({ state, startOpen, onNext }: { state: GameState; startOpe
     sub = 'Here’s how to solve it:';
   }
   const wrongAnswers = state.attempts
-    .map((a, i) => (a.status === 'wrong' ? `${names[i]} said ${a.answer}` : null))
+    .map((a, i) => (a.status === 'wrong' ? `${names[i]} said ${answerLabel(question, a.answer)}` : null))
     .filter(Boolean)
     .join(' · ');
 
@@ -376,9 +404,16 @@ function RoundSummary({ state, startOpen, onNext }: { state: GameState; startOpe
       >
         <div className="text-[clamp(32px,6vh,48px)] leading-none">{emoji}</div>
         <h2 className="text-2xl font-bold leading-tight">{title}</h2>
-        <div className="rounded-2xl bg-white px-5 py-2 text-[clamp(26px,5vh,40px)] font-bold tabular-nums shadow-inner">
-          {question.text} = <span className="text-mint-dark">{question.answer}</span>
-        </div>
+        {question.choices ? (
+          <div dir="auto" className="rounded-2xl bg-white px-5 py-2 text-[clamp(18px,3.4vh,26px)] font-bold leading-snug shadow-inner">
+            {question.text}
+            <div className="text-mint-dark">✅ {answerLabel(question, question.answer)}</div>
+          </div>
+        ) : (
+          <div className="rounded-2xl bg-white px-5 py-2 text-[clamp(26px,5vh,40px)] font-bold tabular-nums shadow-inner">
+            {question.text} = <span className="text-mint-dark">{question.answer}</span>
+          </div>
+        )}
         {wrongAnswers && <p className="text-sm text-ink-soft">{wrongAnswers} — so close, keep practising!</p>}
         <p className="font-medium text-ink-soft">{sub}</p>
         <Explanation question={question} startOpen={startOpen} />

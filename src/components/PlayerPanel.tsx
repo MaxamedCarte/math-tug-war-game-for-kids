@@ -29,13 +29,16 @@ interface Props {
   practice?: boolean;
   keyHint?: string;
   mood: Mood;
+  /** Multiple-choice options; when set, answer buttons replace the number pad. */
+  choices?: string[];
+  onChoice?: (n: number) => void;
   onDigit: (d: string) => void;
   onDelete: () => void;
   onSubmit: () => void;
 }
 
 export function PlayerPanel(props: Props) {
-  const { index, player, entry, attempt, active, beaten, pulls, winSteps, correct, round, practice, keyHint, mood } = props;
+  const { index, player, entry, attempt, active, beaten, pulls, winSteps, correct, round, practice, keyHint, mood, choices } = props;
   const isP1 = index === 0;
   const theme = isP1
     ? { bg: 'bg-p1-light', ring: 'border-p1', text: 'text-p1-dark', key: 'bg-white border-p1/50 text-p1-dark', go: 'bg-p1 border-p1-dark' }
@@ -92,14 +95,37 @@ export function PlayerPanel(props: Props) {
         aria-live="polite"
         data-testid={`display-${index}`}
       >
-        {attempt.status !== 'thinking' ? attempt.answer : entry || <span className="text-ink/20">?</span>}
-        {attempt.status === 'thinking' && active && entry && (
+        {choices ? (
+          attempt.status !== 'thinking' ? (
+            <span dir="auto" className="truncate px-2 text-[clamp(16px,2.8vh,26px)]">{choices[(attempt.answer ?? 0) - 1]}</span>
+          ) : (
+            <span className="text-[clamp(16px,2.8vh,26px)] text-ink/30">Pick one!</span>
+          )
+        ) : attempt.status !== 'thinking' ? (
+          attempt.answer
+        ) : (
+          entry || <span className="text-ink/20">?</span>
+        )}
+        {!choices && attempt.status === 'thinking' && active && entry && (
           <motion.span className="ml-0.5 inline-block h-[0.9em] w-1 rounded bg-ink/40" animate={{ opacity: [1, 0] }} transition={{ repeat: Infinity, duration: 0.8 }} />
         )}
       </motion.div>
 
-      {/* keypad */}
-      <div className="relative grid min-h-0 flex-1 grid-cols-3 grid-rows-4 gap-[clamp(4px,0.8vh,8px)]">
+      {/* keypad, or answer choices for word questions */}
+      <div
+        className={`relative grid min-h-0 flex-1 gap-[clamp(4px,0.8vh,8px)] ${choices ? 'grid-cols-1 grid-rows-4 sm:grid-cols-2 sm:grid-rows-2' : 'grid-cols-3 grid-rows-4'}`}
+      >
+        {choices ? (
+          choices.map((c, i) => (
+            <Key key={`${round}-${i}`} cls={`${theme.key} !text-[clamp(14px,2.4vh,22px)] px-2 leading-tight`} disabled={!active} onClick={() => props.onChoice?.(i + 1)} label={`Choice ${i + 1}: ${c}`}>
+              <span className="flex items-center justify-center gap-2">
+                <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-ink/10 text-xs">{i + 1}</span>
+                <span dir="auto" className="min-w-0 break-words">{c}</span>
+              </span>
+            </Key>
+          ))
+        ) : (
+        <>
         {digitKeys.map((d) => (
           <Key key={d} cls={theme.key} disabled={!active} onClick={() => props.onDigit(d)} label={d}>
             {d}
@@ -114,6 +140,8 @@ export function PlayerPanel(props: Props) {
         <Key cls={`${theme.go} text-white`} disabled={!active || !entry} onClick={props.onSubmit} label="Submit answer">
           <Check className="mx-auto h-[55%] w-[55%] min-h-6 min-w-6" strokeWidth={3.5} />
         </Key>
+        </>
+        )}
 
         <AnimatePresence>
           {banner && (

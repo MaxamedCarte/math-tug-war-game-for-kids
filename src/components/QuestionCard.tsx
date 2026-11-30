@@ -9,6 +9,9 @@ const OP_COLORS = {
   sub: 'bg-berry',
   mul: 'bg-grape',
   div: 'bg-p2',
+  english: 'bg-p1',
+  somali: 'bg-p2',
+  arabic: 'bg-mint',
 } as const;
 
 export function QuestionCard({
@@ -42,6 +45,21 @@ export function QuestionCard({
           >
             {OP_LABEL[question.op]} · Q{round}
           </span>
+          {question.choices ? (
+            <span data-testid="question" data-answer-key={question.key} dir="auto" className="max-w-[min(90vw,720px)] text-center text-[clamp(20px,min(4.6vh,6vw),40px)] short:text-[20px] font-bold leading-tight">
+              {question.text}
+              {revealed && (
+                <motion.span
+                  className="mt-1 block text-mint-dark"
+                  initial={{ scale: 0 }}
+                  animate={{ scale: 1 }}
+                  transition={{ type: 'spring', stiffness: 500, damping: 12 }}
+                >
+                  ✅ {question.choices[question.answer - 1]}
+                </motion.span>
+              )}
+            </span>
+          ) : (
           <span data-testid="question" data-answer-key={question.key} className="whitespace-nowrap text-[clamp(28px,min(7.5vh,10vw),76px)] short:text-[28px] font-bold leading-none tabular-nums">
             {question.text} ={' '}
             {revealed ? (
@@ -57,6 +75,7 @@ export function QuestionCard({
               <span className="text-grape">?</span>
             )}
           </span>
+          )}
           {frac !== null && (
             <TimerRing frac={frac} seconds={Math.ceil((roundMsLeft ?? 0) / 1000)} urgent={urgent} />
           )}

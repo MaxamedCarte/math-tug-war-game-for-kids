@@ -10,18 +10,27 @@ let master: GainNode | null = null;
 let enabled = true;
 let volume = 0.7;
 
-function audio(): { ctx: AudioContext; out: GainNode } | null {
-  if (!enabled || typeof window === 'undefined') return null;
+/** Shared AudioContext (also used by the background music). Created lazily. */
+export function getAudioContext(): AudioContext | null {
+  if (typeof window === 'undefined') return null;
   const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
   if (!AC) return null;
   if (!ctx) {
     ctx = new AC();
     master = ctx.createGain();
+    master.gain.value = volume * 0.5;
     master.connect(ctx.destination);
   }
-  if (ctx.state === 'suspended') void ctx.resume();
+  if (ctx.state === 'suspended' && !document.hidden) void ctx.resume();
+  return ctx;
+}
+
+function audio(): { ctx: AudioContext; out: GainNode } | null {
+  if (!enabled) return null;
+  const c = getAudioContext();
+  if (!c) return null;
   master!.gain.value = volume * 0.5;
-  return { ctx, out: master! };
+  return { ctx: c, out: master! };
 }
 
 export function configureSound(on: boolean, vol: number) {

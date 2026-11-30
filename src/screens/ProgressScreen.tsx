@@ -5,9 +5,9 @@ import { Button, Card, Modal } from '../components/ui';
 import { accuracy } from '../engine/game';
 import { BADGES, improvement, type Profile } from '../engine/rewards';
 import type { ProfileMap } from '../engine/storage';
-import { OPERATIONS, OP_LABEL, OP_SYMBOL } from '../engine/types';
+import { OP_LABEL, OP_SYMBOL, TOPICS } from '../engine/types';
 
-const OP_BAR = { add: 'bg-mint', sub: 'bg-berry', mul: 'bg-grape', div: 'bg-p2' } as const;
+const OP_BAR = { add: 'bg-mint', sub: 'bg-berry', mul: 'bg-grape', div: 'bg-p2', english: 'bg-p1', somali: 'bg-p2', arabic: 'bg-mint' } as const;
 
 export function ProgressScreen({ profiles, onBack, onReset }: { profiles: ProfileMap; onBack: () => void; onReset: () => void }) {
   const list = Object.values(profiles).sort((a, b) => b.stars - a.stars);
@@ -86,10 +86,10 @@ function ProfileCard({ p, delay }: { p: Profile; delay: number }) {
 
         <div className="grid gap-4 md:grid-cols-2">
           <div>
-            <h3 className="mb-2 font-bold">By operation</h3>
+            <h3 className="mb-2 font-bold">By subject</h3>
             <div className="space-y-2">
-              {OPERATIONS.map((op) => {
-                const t = p.byOp[op];
+              {TOPICS.map((op) => {
+                const t = p.byOp[op] ?? { correct: 0, wrong: 0 };
                 const total = t.correct + t.wrong;
                 const acc = accuracy(t);
                 return (

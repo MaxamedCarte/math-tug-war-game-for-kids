@@ -1,6 +1,6 @@
 import { accuracy } from './game';
-import type { GameState, Mode, OpChoice, Difficulty, Operation, PlayerStats } from './types';
-import { OPERATIONS } from './types';
+import type { GameState, Mode, OpChoice, Difficulty, PlayerStats, Topic } from './types';
+import { LANGUAGES, OPERATIONS, TOPICS } from './types';
 
 export interface BadgeDef {
   id: string;
@@ -20,6 +20,10 @@ export const BADGES: BadgeDef[] = [
   { id: 'mul-magic', name: 'Times Table Magic', emoji: '✖️', description: 'Solve 25 multiplication questions' },
   { id: 'div-hero', name: 'Division Hero', emoji: '➗', description: 'Solve 25 division questions' },
   { id: 'all-rounder', name: 'All-Rounder', emoji: '🎯', description: 'Get at least one of every operation right' },
+  { id: 'english-explorer', name: 'English Explorer', emoji: '📚', description: 'Get 25 English questions right' },
+  { id: 'somali-star', name: 'Somali Star', emoji: '🇸🇴', description: 'Get 25 Somali questions right' },
+  { id: 'arabic-adventurer', name: 'Arabic Adventurer', emoji: '🌙', description: 'Get 25 Arabic questions right' },
+  { id: 'language-champ', name: 'Language Champ', emoji: '🗣️', description: 'Get at least one English, Somali and Arabic question right' },
   { id: 'big-brain', name: 'Big Brain', emoji: '🧠', description: 'Solve 10 Advanced questions' },
   { id: 'never-give-up', name: 'Never Give Up', emoji: '💪', description: 'Play 5 games — practice makes progress!' },
   { id: 'number-ninja', name: 'Number Ninja', emoji: '🥷', description: 'Solve 100 questions in total' },
@@ -46,13 +50,17 @@ export interface Profile {
   bestStreak: number;
   fastestMs: number | null;
   advancedCorrect: number;
-  byOp: Record<Operation, { correct: number; wrong: number }>;
+  byOp: Record<Topic, { correct: number; wrong: number }>;
   badges: string[];
   /** Most recent sessions, newest last (capped). */
   sessions: SessionRecord[];
 }
 
 export const SESSION_LIMIT = 30;
+
+export function emptyByOp(): Record<Topic, { correct: number; wrong: number }> {
+  return Object.fromEntries(TOPICS.map((t) => [t, { correct: 0, wrong: 0 }])) as Record<Topic, { correct: number; wrong: number }>;
+}
 
 export function newProfile(name: string): Profile {
   return {
@@ -65,7 +73,7 @@ export function newProfile(name: string): Profile {
     bestStreak: 0,
     fastestMs: null,
     advancedCorrect: 0,
-    byOp: { add: { correct: 0, wrong: 0 }, sub: { correct: 0, wrong: 0 }, mul: { correct: 0, wrong: 0 }, div: { correct: 0, wrong: 0 } },
+    byOp: emptyByOp(),
     badges: [],
     sessions: [],
   };
@@ -98,8 +106,8 @@ export function applyGame(profile: Profile, state: GameState, player: number, da
   const won = !practice && state.winner === player;
   const stars = starsEarned(state, player);
 
-  const byOp = { ...profile.byOp };
-  for (const op of OPERATIONS) {
+  const byOp = { ...emptyByOp(), ...profile.byOp };
+  for (const op of TOPICS) {
     byOp[op] = { correct: byOp[op].correct + s.byOp[op].correct, wrong: byOp[op].wrong + s.byOp[op].wrong };
   }
 
@@ -143,6 +151,10 @@ export function applyGame(profile: Profile, state: GameState, player: number, da
   check('mul-magic', byOp.mul.correct >= 25);
   check('div-hero', byOp.div.correct >= 25);
   check('all-rounder', OPERATIONS.every((op) => byOp[op].correct > 0));
+  check('english-explorer', byOp.english.correct >= 25);
+  check('somali-star', byOp.somali.correct >= 25);
+  check('arabic-adventurer', byOp.arabic.correct >= 25);
+  check('language-champ', LANGUAGES.every((l) => byOp[l].correct > 0));
   check('big-brain', updated.advancedCorrect >= 10);
   check('never-give-up', updated.gamesPlayed >= 5);
   check('number-ninja', updated.correct >= 100);

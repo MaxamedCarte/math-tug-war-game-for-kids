@@ -63,7 +63,10 @@ export function SettingsModal({ open, settings, onChange, onClose }: Props) {
       <Row label="Sound effects">
         <Toggle on={settings.sound} onChange={(sound) => set({ sound })} label="Sound effects" />
       </Row>
-      {settings.sound && (
+      <Row label="Music">
+        <Toggle on={settings.music} onChange={(music) => set({ music })} label="Music" />
+      </Row>
+      {(settings.sound || settings.music) && (
         <Row label="Volume">
           <input
             type="range"

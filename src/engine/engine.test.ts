@@ -2,8 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { createGame, createReducer, type GameAction } from './game';
 import { explain, generateQuestion, makeQuestion, placeParts } from './questions';
 import { applyGame, improvement, newProfile } from './rewards';
-import type { Difficulty, GameConfig, GameState, Operation } from './types';
-import { OPERATIONS } from './types';
+import { LANGUAGE_BANKS } from './languages';
+import type { Difficulty, GameConfig, GameState, Operation, Topic } from './types';
+import { LANGUAGES, OPERATIONS } from './types';
 
 /** Deterministic PRNG (mulberry32) so tests are repeatable. */
 function seeded(seed: number) {
@@ -84,7 +85,7 @@ describe('question generator', () => {
 
   it('mixed mode produces all four operations', () => {
     const rng = seeded(3);
-    const seen = new Set<Operation>();
+    const seen = new Set<Topic>();
     for (let i = 0; i < 200; i++) seen.add(generateQuestion('mixed', 'intermediate', rng).op);
     expect([...seen].sort()).toEqual([...OPERATIONS].sort());
   });
@@ -327,5 +328,71 @@ describe('round history', () => {
       ['wrong', 'correct'],
       ['wrong', 'wrong'],
     ]);
+  });
+});
+
+describe('language subjects', () => {
+  const DIFFS: Difficulty[] = ['beginner', 'intermediate', 'advanced'];
+
+  it.each(LANGUAGES)('%s questions have 4 distinct choices and a valid answer', (lang) => {
+    const rng = seeded(11);
+    for (const d of DIFFS) {
+      for (let i = 0; i < 300; i++) {
+        const q = generateQuestion(lang, d, rng);
+        expect(q.op).toBe(lang);
+        expect(q.choices).toHaveLength(4);
+        expect(new Set(q.choices).size).toBe(4);
+        expect(q.answer).toBeGreaterThanOrEqual(1);
+        expect(q.answer).toBeLessThanOrEqual(4);
+        expect(q.steps.length).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it('every English item has four different options', () => {
+    for (const items of Object.values(LANGUAGE_BANKS.ENGLISH)) {
+      for (const [, ...opts] of items) expect(new Set(opts.slice(0, 4)).size).toBe(4);
+    }
+  });
+
+  it('vocabulary categories have enough words for 4 choices and no duplicate words', () => {
+    for (const bank of [LANGUAGE_BANKS.SOMALI, LANGUAGE_BANKS.ARABIC]) {
+      for (const cat of bank) {
+        expect(cat.words.length).toBeGreaterThanOrEqual(4);
+        expect(new Set(cat.words.map((w) => w[0])).size).toBe(cat.words.length);
+        expect(new Set(cat.words.map((w) => w[1])).size).toBe(cat.words.length);
+      }
+    }
+  });
+
+  it('a Somali tug-of-war plays through with choice answers and records stats', () => {
+    const rng = seeded(5);
+    const reducer = createReducer(rng);
+    const config: GameConfig = {
+      mode: 'pvp',
+      operation: 'somali',
+      difficulty: 'beginner',
+      winSteps: 3,
+      roundSeconds: null,
+      matchSeconds: null,
+      practiceLength: 10,
+      players: [
+        { name: 'Ayaan', character: 'zuzu' },
+        { name: 'Bilal', character: 'bloop' },
+      ],
+    };
+    let s = reducer(createGame(config, rng), { type: 'START' });
+    for (let i = 0; i < 3; i++) {
+      const wrong = (s.question.answer % 4) + 1;
+      s = reducer(s, { type: 'SUBMIT', player: 1, value: wrong, round: s.round });
+      s = reducer(s, { type: 'SUBMIT', player: 0, value: s.question.answer, round: s.round });
+      if (s.status !== 'finished') s = reducer(s, { type: 'NEXT_ROUND' });
+    }
+    expect(s.status).toBe('finished');
+    expect(s.winner).toBe(0);
+    expect(s.stats[0].byOp.somali.correct).toBe(3);
+    expect(s.stats[1].byOp.somali.wrong).toBe(3);
+    const { profile } = applyGame(newProfile('Ayaan'), s, 0);
+    expect(profile.byOp.somali.correct).toBe(3);
   });
 });

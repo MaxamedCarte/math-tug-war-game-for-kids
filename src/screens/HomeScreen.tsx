@@ -5,8 +5,8 @@ import { useState } from 'react';
 import { CHARACTER_IDS, CHARACTERS, Character } from '../components/Character';
 import { Button, Card, Modal } from '../components/ui';
 import type { Settings } from '../engine/storage';
-import type { Difficulty, Mode, OpChoice } from '../engine/types';
-import { DIFFICULTY_LABEL } from '../engine/types';
+import type { Difficulty, Mode, OpChoice, Subject } from '../engine/types';
+import { DIFFICULTY_LABEL, subjectOf } from '../engine/types';
 
 interface Props {
   settings: Settings;
@@ -24,15 +24,39 @@ const OPS: { id: OpChoice; symbol: string; label: string; cls: string }[] = [
   { id: 'mixed', symbol: '?', label: 'Mixed', cls: 'bg-p1 border-p1-dark' },
 ];
 
-const DIFFS: { id: Difficulty; stars: number; example: Record<string, string> }[] = [
-  { id: 'beginner', stars: 1, example: { add: '5 + 3', sub: '8 − 3', mul: '2 × 3', div: '12 ÷ 3', mixed: '5 + 3' } },
-  { id: 'intermediate', stars: 2, example: { add: '25 + 17', sub: '45 − 19', mul: '7 × 8', div: '72 ÷ 8', mixed: '7 × 8' } },
-  { id: 'advanced', stars: 3, example: { add: '145 + 278', sub: '325 − 178', mul: '24 × 15', div: '144 ÷ 12', mixed: '24 × 15' } },
+const SUBJECTS: { id: Subject; icon: string; label: string; sub: string; cls: string }[] = [
+  { id: 'math', icon: '🔢', label: 'Math', sub: '+ − × ÷', cls: 'bg-sun border-sun-dark text-ink' },
+  { id: 'english', icon: '📚', label: 'English', sub: 'Words & spelling', cls: 'bg-p1 border-p1-dark text-white' },
+  { id: 'somali', icon: '🇸🇴', label: 'Somali', sub: 'Af-Soomaali', cls: 'bg-p2 border-p2-dark text-white' },
+  { id: 'arabic', icon: '🌙', label: 'Arabic', sub: 'العربية', cls: 'bg-mint border-mint-dark text-white' },
+];
+
+const DIFFS: { id: Difficulty; stars: number; example: Record<OpChoice, string> }[] = [
+  {
+    id: 'beginner',
+    stars: 1,
+    example: { add: '5 + 3', sub: '8 − 3', mul: '2 × 3', div: '12 ÷ 3', mixed: '5 + 3', english: 'big ↔ small', somali: 'lion = libaax', arabic: 'ب = bāʾ' },
+  },
+  {
+    id: 'intermediate',
+    stars: 2,
+    example: { add: '25 + 17', sub: '45 − 19', mul: '7 × 8', div: '72 ÷ 8', mixed: '7 × 8', english: 'go → went', somali: 'hooyo = ?', arabic: 'كتاب = ?' },
+  },
+  {
+    id: 'advanced',
+    stars: 3,
+    example: { add: '145 + 278', sub: '325 − 178', mul: '24 × 15', div: '144 ÷ 12', mixed: '24 × 15', english: 'happy = joyful', somali: 'Isniin = ?', arabic: 'الجمعة = ?' },
+  },
 ];
 
 export function HomeScreen({ settings, onChange, onPlay, onOpenSettings, onOpenProgress }: Props) {
   const [pickPractice, setPickPractice] = useState(false);
   const set = (patch: Partial<Settings>) => onChange({ ...settings, ...patch });
+  const subject = subjectOf(settings.operation);
+  const pickSubject = (id: Subject) => {
+    if (id === subject) return;
+    set({ operation: id === 'math' ? 'add' : id });
+  };
   const setPlayer = (i: number, patch: Partial<Settings['players'][number]>) =>
     set({ players: settings.players.map((p, j) => (j === i ? { ...p, ...patch } : p)) });
 
@@ -68,14 +92,39 @@ export function HomeScreen({ settings, onChange, onPlay, onOpenSettings, onOpenP
         />
       </div>
       <Button tone="grape" className="hidden items-center justify-center gap-3 py-3 text-2xl sm:flex" onClick={() => onPlay('mixed')}>
-        <Shuffle className="h-7 w-7" /> Mixed Mode — surprise questions from all four!
+        <Shuffle className="h-7 w-7" /> Mixed Mode — surprise maths from all four!
       </Button>
 
       <div className="grid gap-4 lg:grid-cols-[1.3fr_1fr]">
         {/* operation + difficulty */}
         <Card className="flex flex-col gap-4 p-4 sm:p-5">
           <div>
-            <h2 className="mb-2 text-xl font-bold">1. Pick your maths</h2>
+            <h2 className="mb-2 text-xl font-bold">1. Pick your subject</h2>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" role="radiogroup" aria-label="Subject">
+              {SUBJECTS.map((sj) => {
+                const on = subject === sj.id;
+                return (
+                  <button
+                    key={sj.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={on}
+                    onClick={() => pickSubject(sj.id)}
+                    className={`btn-3d flex flex-col items-center rounded-2xl border-2 py-2 transition ${sj.cls} ${
+                      on ? 'ring-4 ring-ink ring-offset-2' : 'opacity-70'
+                    }`}
+                  >
+                    <span className="text-[clamp(24px,4.5vw,34px)] leading-none">{sj.icon}</span>
+                    <span className="text-base font-bold sm:text-lg">{sj.label}</span>
+                    <span className="text-[11px] font-semibold opacity-90 sm:text-xs">{sj.sub}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+          {subject === 'math' && (
+          <div>
+            <h2 className="mb-2 text-lg font-bold">Which maths?</h2>
             <div className="grid grid-cols-5 gap-2" role="radiogroup" aria-label="Operation">
               {OPS.map((op) => {
                 const on = settings.operation === op.id;
@@ -97,6 +146,7 @@ export function HomeScreen({ settings, onChange, onPlay, onOpenSettings, onOpenP
               })}
             </div>
           </div>
+          )}
           <div>
             <h2 className="mb-2 text-xl font-bold">2. How tricky?</h2>
             <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Difficulty">
@@ -115,7 +165,7 @@ export function HomeScreen({ settings, onChange, onPlay, onOpenSettings, onOpenP
                   >
                     <span className="text-sm sm:text-lg">{'⭐'.repeat(d.stars)}</span>
                     <span className="text-sm font-bold sm:text-base">{DIFFICULTY_LABEL[d.id]}</span>
-                    <span className="text-xs text-ink-soft tabular-nums">{d.example[settings.operation]}</span>
+                    <span dir="auto" className="text-xs text-ink-soft tabular-nums">{d.example[settings.operation]}</span>
                   </button>
                 );
               })}
@@ -247,7 +297,7 @@ function Logo({ players }: { players: Settings['players'] }) {
         <span className="text-white">-of-</span>
         <span className="text-p2">War</span>
       </motion.h1>
-      <p className="mt-1 text-center text-[clamp(15px,2vw,20px)] font-semibold text-ink/80">Solve it first. Pull the rope. Grow your brain! 🧠</p>
+      <p className="mt-1 text-center text-[clamp(15px,2vw,20px)] font-semibold text-ink/80">Maths, English, Somali & Arabic. Answer first. Pull the rope! 🧠</p>
     </div>
   );
 }

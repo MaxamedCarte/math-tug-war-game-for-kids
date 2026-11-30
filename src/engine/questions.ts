@@ -1,5 +1,6 @@
 import type { Difficulty, OpChoice, Operation, Question } from './types';
-import { OPERATIONS, OP_SYMBOL } from './types';
+import { OPERATIONS, OP_SYMBOL, isLanguage } from './types';
+import { languageQuestion } from './languages';
 
 export type Rng = () => number;
 
@@ -176,10 +177,20 @@ export function generateQuestion(
 ): Question {
   let q: Question | null = null;
   for (let tries = 0; tries < 25; tries++) {
-    const op = choice === 'mixed' ? pick(rng, OPERATIONS) : choice;
-    const [a, b] = operands(op, difficulty, rng);
-    q = makeQuestion(op, a, b);
+    if (isLanguage(choice)) {
+      q = languageQuestion(choice, difficulty, rng);
+    } else {
+      const op = choice === 'mixed' ? pick(rng, OPERATIONS) : choice;
+      const [a, b] = operands(op, difficulty, rng);
+      q = makeQuestion(op, a, b);
+    }
     if (!avoid.includes(q.key)) return q;
   }
   return q!;
+}
+
+/** What a submitted value looks like to a player: the choice text, or the number itself. */
+export function answerLabel(q: Question, value: number | undefined): string {
+  if (value === undefined) return '';
+  return q.choices?.[value - 1] ?? String(value);
 }

@@ -1,15 +1,29 @@
 export type Operation = 'add' | 'sub' | 'mul' | 'div';
-export type OpChoice = Operation | 'mixed';
+/** Language subjects: multiple-choice word questions. */
+export type Language = 'english' | 'somali' | 'arabic';
+/** Anything a single question can be about. */
+export type Topic = Operation | Language;
+export type OpChoice = Operation | 'mixed' | Language;
+export type Subject = 'math' | Language;
 export type Difficulty = 'beginner' | 'intermediate' | 'advanced';
 export type Mode = 'pvp' | 'practice' | 'challenge' | 'mixed';
 
 export const OPERATIONS: Operation[] = ['add', 'sub', 'mul', 'div'];
 
-export const OP_SYMBOL: Record<Operation, string> = {
+export const LANGUAGES: Language[] = ['english', 'somali', 'arabic'];
+export const TOPICS: Topic[] = [...OPERATIONS, ...LANGUAGES];
+
+export const isLanguage = (c: OpChoice): c is Language => (LANGUAGES as string[]).includes(c);
+export const subjectOf = (c: OpChoice): Subject => (isLanguage(c) ? c : 'math');
+
+export const OP_SYMBOL: Record<Topic, string> = {
   add: '+',
   sub: '−',
   mul: '×',
   div: '÷',
+  english: 'Aa',
+  somali: 'So',
+  arabic: 'ع',
 };
 
 export const OP_LABEL: Record<OpChoice, string> = {
@@ -18,6 +32,9 @@ export const OP_LABEL: Record<OpChoice, string> = {
   mul: 'Multiplication',
   div: 'Division',
   mixed: 'Mixed',
+  english: 'English',
+  somali: 'Somali',
+  arabic: 'Arabic',
 };
 
 export const DIFFICULTY_LABEL: Record<Difficulty, string> = {
@@ -31,10 +48,13 @@ export interface Question {
   key: string;
   a: number;
   b: number;
-  op: Operation;
+  op: Topic;
+  /** For maths: the result. For multiple choice: the 1-based number of the right choice. */
   answer: number;
-  /** Display text, e.g. "7 × 8" */
+  /** Display text, e.g. "7 × 8" or "What is 'lion' in Somali?" */
   text: string;
+  /** Multiple-choice options (language questions). Absent for maths. */
+  choices?: string[];
   /** Short step-by-step explanation lines. */
   steps: string[];
 }
@@ -82,7 +102,7 @@ export interface PlayerStats {
   streak: number;
   bestStreak: number;
   fastestMs: number | null;
-  byOp: Record<Operation, OpTally>;
+  byOp: Record<Topic, OpTally>;
   advancedCorrect: number;
 }
 

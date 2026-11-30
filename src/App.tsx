@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { useCallback, useEffect, useState } from 'react';
+import { configureMusic, setMusic } from './audio/music';
 import { configureSound } from './audio/sound';
 import { SettingsModal } from './components/SettingsModal';
 import { SkyBackdrop } from './components/ui';
@@ -50,7 +51,15 @@ export default function App() {
   useEffect(() => {
     saveSettings(settings);
     configureSound(settings.sound, settings.volume);
+    configureMusic(settings.music, settings.volume);
   }, [settings]);
+
+  // Menu tune on home/progress, match tune in-game; on results let the win jingle play first.
+  useEffect(() => {
+    if (screen.name === 'game') setMusic('game');
+    else if (screen.name === 'results') setMusic('menu', 3500);
+    else setMusic('menu');
+  }, [screen]);
 
   const startGame = useCallback((config: GameConfig) => setScreen({ name: 'game', config, id: Date.now() }), []);
 
@@ -69,7 +78,15 @@ export default function App() {
     [profiles],
   );
 
-  const toggleSound = useCallback(() => setSettings((s) => ({ ...s, sound: !s.sound })), []);
+  // In-game speaker button mutes/unmutes everything (effects + music).
+  const toggleSound = useCallback(
+    () =>
+      setSettings((s) => {
+        const on = !(s.sound || s.music);
+        return { ...s, sound: on, music: on };
+      }),
+    [],
+  );
 
   return (
     <>
@@ -95,7 +112,7 @@ export default function App() {
             <GameScreen
               config={screen.config}
               showExplanations={settings.showExplanations}
-              soundOn={settings.sound}
+              soundOn={settings.sound || settings.music}
               onToggleSound={toggleSound}
               onFinish={(state) => finishGame(screen.config, state)}
               onQuit={() => setScreen({ name: 'home' })}

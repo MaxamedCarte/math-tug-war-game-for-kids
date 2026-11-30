@@ -1,8 +1,9 @@
-import { newProfile, type Profile } from './rewards';
+import { emptyByOp, newProfile, type Profile } from './rewards';
 import type { CharacterId, Difficulty, OpChoice } from './types';
 
 export interface Settings {
   sound: boolean;
+  music: boolean;
   volume: number; // 0..1
   showExplanations: boolean;
   roundTimer: number | null; // seconds, null = off
@@ -16,6 +17,7 @@ export interface Settings {
 
 export const DEFAULT_SETTINGS: Settings = {
   sound: true,
+  music: true,
   volume: 0.7,
   showExplanations: true,
   roundTimer: null,
@@ -74,7 +76,10 @@ export function saveProfiles(p: ProfileMap) {
 
 export function getProfile(map: ProfileMap, name: string): Profile {
   const existing = map[profileKey(name)];
-  return existing ? { ...newProfile(name), ...existing } : newProfile(name.trim() || 'Player');
+  // Older saves only tracked maths, so fill in any subjects they are missing.
+  return existing
+    ? { ...newProfile(name), ...existing, byOp: { ...emptyByOp(), ...existing.byOp } }
+    : newProfile(name.trim() || 'Player');
 }
 
 export function clearProgress() {
